@@ -1,66 +1,90 @@
 import PublicLayout, { Section } from '@/Components/PublicLayout';
 
-function Block({ title, text, accent = 'cyan' }) {
+function Block({ title, index, text, accent = 'orange' }) {
     if (!text) return null;
 
-    const accentClass = accent === 'cyan' ? 'bg-[#36D8E8]' : 'bg-[#7A8B8C]';
+    const badgeClass =
+        accent === 'orange'
+            ? 'border-[#FF5C00] bg-[#FF5C00] text-white'
+            : 'border-[#111214] bg-[#111214] text-white';
 
     return (
-        <article className="rounded-2xl border border-[#DDE2E9] bg-white p-6 shadow-sm sm:p-7">
-            <div className="flex items-center gap-3">
-                <span className={`h-5 w-1 rounded-full ${accentClass}`} aria-hidden="true" />
-                <h2 className="text-xl font-extrabold tracking-tight text-[#08090B]">{title}</h2>
+        <article className="awo-brutal-box bg-white p-6 sm:p-7">
+            <div className="flex items-center justify-between gap-3 border-b border-[#CBD2DC] pb-3.5">
+                <div className="flex items-center gap-3">
+                    <span className={`inline-flex h-6 min-w-8 items-center justify-center px-1.5 font-mono text-[11px] font-black ${badgeClass}`}>
+                        {index}
+                    </span>
+                    <h2 className="text-lg font-black tracking-tight text-[#111214] uppercase sm:text-xl">
+                        {title}
+                    </h2>
+                </div>
+                <span className="h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
             </div>
-            <p className="mt-3.5 whitespace-pre-line text-base leading-relaxed text-[#3B4658]">{text}</p>
+            <p className="mt-4 whitespace-pre-line font-mono text-xs leading-relaxed text-[#374151] sm:text-sm">
+                {text}
+            </p>
         </article>
     );
 }
 
 export default function About({ profile, site }) {
-    const empty = !profile.about && !profile.vision && !profile.mission && !profile.history;
+    const empty = !profile?.about && !profile?.vision && !profile?.mission && !profile?.history;
+    const siteName = site?.name || 'Arek Wetan Organizer';
 
     return (
         <PublicLayout title="Tentang">
-            {/* Header Banner Gelap Beraksen Cyan */}
-            <section className="relative overflow-hidden border-b border-white/10 bg-[#08090B] text-white">
-                <div className="awo-hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-                <div
-                    className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#36D8E8]/15 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div
-                    className="pointer-events-none absolute -bottom-28 left-12 h-64 w-64 rounded-full bg-[#0284C7]/15 blur-3xl"
-                    aria-hidden="true"
-                />
+            {/* Header Banner Modular Grid Beraksen Safety Orange */}
+            <section className="relative overflow-hidden border-b border-[#CBD2DC] bg-[#ECEEF2] text-[#111214]">
+                <div className="awo-hero-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
 
-                <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#36D8E8]/35 bg-[#36D8E8]/10 px-3.5 py-1 text-[11px] font-bold tracking-widest text-[#36D8E8] uppercase">
-                        <span className="h-2 w-2 rounded-full bg-[#36D8E8] shadow-[0_0_8px_#36D8E8]" />
-                        <span>Profil Organisasi</span>
+                {site?.hero && (
+                    <img
+                        src={site.hero}
+                        alt=""
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 mix-blend-multiply"
+                    />
+                )}
+
+                <div className="relative mx-auto max-w-6xl border-x border-[#CBD2DC]">
+                    <div className="relative px-4 py-12 sm:px-6 sm:py-16">
+                        <span className="pointer-events-none absolute left-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
+                        <span className="pointer-events-none absolute right-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
+
+                        <div className="inline-flex items-center gap-2 border border-[#111214] bg-white px-3 py-1 font-mono text-[11px] font-black tracking-widest text-[#111214] uppercase">
+                            <span className="h-2 w-2 bg-[#FF5C00]" />
+                            <span>Profil Organisasi</span>
+                        </div>
+
+                        <h1 className="mt-4 max-w-4xl text-4xl font-black leading-[0.96] tracking-tighter text-[#111214] uppercase sm:text-6xl">
+                            Tentang {siteName}
+                        </h1>
+
+                        <p className="mt-4 max-w-2xl font-mono text-xs font-bold leading-relaxed text-[#374151] sm:text-sm">
+                            Mengenal lebih dekat arah gerak, nilai bersama, visi misi, serta perjalanan {siteName}.
+                        </p>
                     </div>
-                    <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-6xl">Tentang {site.name}</h1>
-                    <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-[#94A3B8] sm:text-base">
-                        Mengenal lebih dekat arah gerak, nilai bersama, visi misi, serta perjalanan Arek Wetan Organizer.
-                    </p>
                 </div>
             </section>
 
             {/* Isi Profil Organisasi */}
             <Section className="py-10">
                 {empty ? (
-                    <div className="rounded-2xl border border-[#DDE2E9] bg-white px-6 py-12 text-center shadow-sm">
-                        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-3 py-1 text-[11px] font-bold tracking-wider text-cyan-800 uppercase">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#36D8E8]" />
+                    <div className="awo-brutal-box bg-white px-6 py-12 text-center">
+                        <div className="mx-auto inline-flex items-center gap-2 border border-[#111214] bg-[#ECEEF2] px-3 py-1 font-mono text-[11px] font-black tracking-wider text-[#111214] uppercase">
+                            <span className="h-1.5 w-1.5 bg-[#FF5C00]" />
                             <span>Segera Diperbarui</span>
                         </div>
-                        <p className="mt-3 text-sm font-medium text-[#5B6779]">Profil organisasi sedang disiapkan.</p>
+                        <p className="mt-3 font-mono text-xs font-bold text-[#4B5563] sm:text-sm">
+                            Profil organisasi sedang disiapkan.
+                        </p>
                     </div>
                 ) : (
                     <div className="max-w-4xl space-y-6">
-                        <Block title="Profil" text={profile.about} accent="cyan" />
-                        <Block title="Visi" text={profile.vision} accent="cyan" />
-                        <Block title="Misi" text={profile.mission} accent="steel" />
-                        <Block title="Sejarah" text={profile.history} accent="steel" />
+                        <Block title="Profil" index="01" text={profile?.about} accent="orange" />
+                        <Block title="Visi" index="02" text={profile?.vision} accent="orange" />
+                        <Block title="Misi" index="03" text={profile?.mission} accent="dark" />
+                        <Block title="Sejarah" index="04" text={profile?.history} accent="dark" />
                     </div>
                 )}
             </Section>

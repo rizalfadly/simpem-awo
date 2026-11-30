@@ -1,9 +1,20 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import PublicLayout, { Section } from '@/Components/PublicLayout';
 import { Button, Card, Field, Input, inputCls } from '@/Components/ui';
 
+const QUICK_PROMPTS = [
+    'Kolaborasi event & kreatif',
+    'Kemitraan & lapak UMKM',
+    'Undangan / koordinasi kegiatan',
+    'Sapa & diskusi santai',
+];
+
 export default function Contact({ site }) {
+    const { site: sharedSite } = usePage().props;
+    const activeSite = site || sharedSite || {};
+    const siteName = activeSite?.name || 'Arek Wetan Organizer';
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -28,37 +39,37 @@ export default function Contact({ site }) {
         {
             key: 'address',
             label: 'Alamat',
-            copyValue: site?.address,
-            value: site?.address,
+            copyValue: activeSite?.address,
+            value: activeSite?.address,
         },
         {
             key: 'email',
             label: 'Email',
-            copyValue: site?.email,
-            value: site?.email && (
-                <a href={`mailto:${site.email}`} className="text-[#0891B2] hover:underline">
-                    {site.email}
+            copyValue: activeSite?.email,
+            value: activeSite?.email && (
+                <a href={`mailto:${activeSite.email}`} className="font-bold text-[#D9480F] hover:underline">
+                    {activeSite.email}
                 </a>
             ),
         },
         {
             key: 'phone',
             label: 'Telepon',
-            copyValue: site?.phone,
-            value: site?.phone && <span className="tabular-nums">{site.phone}</span>,
+            copyValue: activeSite?.phone,
+            value: activeSite?.phone && <span className="tabular-nums">{activeSite.phone}</span>,
         },
         {
             key: 'whatsapp',
             label: 'WhatsApp',
-            copyValue: site?.whatsapp || site?.whatsapp_url,
-            value: site?.whatsapp_url && (
+            copyValue: activeSite?.whatsapp || activeSite?.whatsapp_url,
+            value: activeSite?.whatsapp_url && (
                 <a
-                    href={site.whatsapp_url}
+                    href={activeSite.whatsapp_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#0891B2] hover:underline"
+                    className="font-bold text-[#D9480F] hover:underline"
                 >
-                    {site.whatsapp || 'Chat WhatsApp'}
+                    {activeSite.whatsapp || 'Chat WhatsApp'}
                 </a>
             ),
         },
@@ -66,18 +77,18 @@ export default function Contact({ site }) {
             key: 'hours',
             label: 'Jam layanan',
             copyValue: null,
-            value: site?.hours,
+            value: activeSite?.hours,
         },
         {
             key: 'maps',
             label: 'Peta',
             copyValue: null,
-            value: site?.maps_url && (
+            value: activeSite?.maps_url && (
                 <a
-                    href={site.maps_url}
+                    href={activeSite.maps_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#0891B2] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#D9480F] hover:underline"
                 >
                     <span>Buka di peta</span>
                     <span aria-hidden="true">↗</span>
@@ -88,53 +99,62 @@ export default function Contact({ site }) {
 
     return (
         <PublicLayout title="Kontak">
-            {/* Header Banner Gelap Beraksen Cyan */}
-            <section className="relative overflow-hidden border-b border-white/10 bg-[#08090B] text-white">
-                <div className="awo-hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-                <div
-                    className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#36D8E8]/15 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div
-                    className="pointer-events-none absolute -bottom-24 left-12 h-72 w-72 rounded-full bg-[#0284C7]/15 blur-3xl"
-                    aria-hidden="true"
-                />
+            {/* Header Banner Modular Grid Beraksen Safety Orange */}
+            <section className="relative overflow-hidden border-b border-[#CBD2DC] bg-[#ECEEF2] text-[#111214]">
+                <div className="awo-hero-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
 
-                <div className="relative mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4 py-12 sm:px-6 sm:py-16">
-                    <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-[#36D8E8]/35 bg-[#36D8E8]/10 px-3.5 py-1 text-[11px] font-bold tracking-widest text-[#36D8E8] uppercase">
-                            <span className="h-2 w-2 animate-pulse rounded-full bg-[#36D8E8] shadow-[0_0_8px_#36D8E8]" />
-                            <span>Jalur Komunikasi</span>
+                {activeSite?.hero && (
+                    <img
+                        src={activeSite.hero}
+                        alt=""
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 mix-blend-multiply"
+                    />
+                )}
+
+                <div className="relative mx-auto max-w-6xl border-x border-[#CBD2DC]">
+                    <div className="relative flex flex-wrap items-end justify-between gap-6 px-4 py-12 sm:px-6 sm:py-16">
+                        <span className="pointer-events-none absolute left-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
+                        <span className="pointer-events-none absolute right-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
+
+                        <div>
+                            <div className="inline-flex items-center gap-2 border border-[#111214] bg-white px-3 py-1 font-mono text-[11px] font-black tracking-widest text-[#111214] uppercase">
+                                <span className="h-2 w-2 bg-[#FF5C00]" />
+                                <span>Jalur Komunikasi</span>
+                            </div>
+
+                            <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-tighter text-[#111214] uppercase sm:text-6xl">
+                                Kontak
+                            </h1>
+
+                            <p className="mt-3 max-w-2xl font-mono text-xs font-bold leading-relaxed text-[#374151] sm:text-sm">
+                                Ada rencana kolaborasi event, kemitraan UMKM, atau pertanyaan seputar kegiatan {siteName}? Hubungi kanal resmi kami atau kirim pesan langsung.
+                            </p>
                         </div>
 
-                        <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-6xl">Kontak</h1>
-                        <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-[#94A3B8] sm:text-base">
-                            Ada rencana kolaborasi event, kemitraan UMKM, atau pertanyaan seputar kegiatan? Hubungi kanal resmi kami atau kirim pesan langsung.
-                        </p>
+                        {(activeSite?.whatsapp_url || activeSite?.email) && (
+                            <div className="flex flex-wrap gap-2.5">
+                                {activeSite?.whatsapp_url && (
+                                    <a
+                                        href={activeSite.whatsapp_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="awo-brutal-btn inline-flex items-center gap-2 bg-[#FF5C00] px-4 py-2.5 font-mono text-xs font-black tracking-wider text-white uppercase hover:bg-[#E04F00]"
+                                    >
+                                        <span>Chat WhatsApp</span>
+                                        <span aria-hidden="true">↗</span>
+                                    </a>
+                                )}
+                                {activeSite?.email && (
+                                    <a
+                                        href={`mailto:${activeSite.email}`}
+                                        className="awo-brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-black tracking-wider text-[#111214] uppercase hover:bg-[#F9FAFB]"
+                                    >
+                                        <span>Kirim Email</span>
+                                    </a>
+                                )}
+                            </div>
+                        )}
                     </div>
-
-                    {(site?.whatsapp_url || site?.email) && (
-                        <div className="flex flex-wrap gap-2.5">
-                            {site?.whatsapp_url && (
-                                <a
-                                    href={site.whatsapp_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="rounded-xl bg-[#36D8E8] px-4 py-2.5 text-xs font-extrabold text-[#08090B] shadow-[0_0_18px_rgba(54,216,232,0.3)] transition hover:bg-[#67E8F9] sm:text-sm"
-                                >
-                                    Chat WhatsApp
-                                </a>
-                            )}
-                            {site?.email && (
-                                <a
-                                    href={`mailto:${site.email}`}
-                                    className="rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-extrabold text-white transition hover:border-[#36D8E8]/50 hover:text-[#36D8E8] sm:text-sm"
-                                >
-                                    Kirim Email
-                                </a>
-                            )}
-                        </div>
-                    )}
                 </div>
             </section>
 
@@ -143,15 +163,20 @@ export default function Contact({ site }) {
                 <div className="grid gap-8 lg:grid-cols-12">
                     {/* Kolom Kiri: Kanal Informasi */}
                     <div className="space-y-4 lg:col-span-5">
-                        <div className="flex items-center gap-3">
-                            <span className="h-6 w-1 rounded-full bg-[#36D8E8]" aria-hidden="true" />
-                            <h2 className="text-lg font-extrabold tracking-tight text-[#08090B]">
-                                Kanal Resmi
-                            </h2>
+                        <div className="flex items-center justify-between gap-2 border-b border-[#CBD2DC] pb-2.5">
+                            <div className="flex items-center gap-2.5">
+                                <span className="h-3.5 w-3.5 bg-[#FF5C00]" aria-hidden="true" />
+                                <h2 className="font-mono text-base font-black tracking-tight text-[#FF5C00] uppercase sm:text-lg">
+                                    Kanal Resmi
+                                </h2>
+                            </div>
+                            <span className="font-mono text-[10px] font-bold text-[#4B5563] uppercase">
+                                [{info.length} KANAL]
+                            </span>
                         </div>
 
                         {info.length === 0 ? (
-                            <div className="rounded-2xl border border-[#DDE2E9] bg-white p-5 text-sm text-[#5B6779] shadow-xs">
+                            <div className="awo-brutal-box bg-white p-5 font-mono text-xs font-bold text-[#4B5563]">
                                 Informasi kontak sedang disiapkan. Silakan kirim pesan lewat formulir.
                             </div>
                         ) : (
@@ -159,20 +184,22 @@ export default function Contact({ site }) {
                                 {info.map((item) => (
                                     <div
                                         key={item.key}
-                                        className="group flex items-start justify-between gap-3 rounded-2xl border border-[#DDE2E9] bg-white p-4 shadow-xs transition hover:border-[#36D8E8]/70"
+                                        className="group flex items-start justify-between gap-3 border border-[#CBD2DC] bg-white p-4 transition hover:border-[#FF5C00]"
                                     >
                                         <div className="min-w-0">
-                                            <dt className="text-[11px] font-bold tracking-wider text-[#7A8B8C] uppercase">
+                                            <dt className="font-mono text-[10px] font-black tracking-widest text-[#6B7280] uppercase">
                                                 {item.label}
                                             </dt>
-                                            <dd className="mt-1 text-sm font-bold text-[#08090B]">{item.value}</dd>
+                                            <dd className="mt-1 font-mono text-xs font-bold text-[#111214] sm:text-sm">
+                                                {item.value}
+                                            </dd>
                                         </div>
 
                                         {item.copyValue && (
                                             <button
                                                 type="button"
                                                 onClick={() => copyText(item.key, item.copyValue)}
-                                                className="shrink-0 rounded-lg border border-[#DDE2E9] bg-[#FAFBFD] px-2.5 py-1 text-[11px] font-bold text-[#5B6779] transition hover:border-[#36D8E8] hover:text-[#0891B2]"
+                                                className="shrink-0 border border-[#CBD2DC] bg-[#F9FAFB] px-2.5 py-1 font-mono text-[10px] font-black tracking-wider text-[#111214] uppercase transition hover:border-[#FF5C00] hover:bg-[#FF5C00] hover:text-white"
                                             >
                                                 {copiedKey === item.key ? 'Tersalin' : 'Salin'}
                                             </button>
@@ -199,20 +226,20 @@ export default function Contact({ site }) {
                             }}
                             noValidate
                         >
-                            <Card className="space-y-4 rounded-2xl border border-[#DDE2E9] bg-white p-6 shadow-sm sm:p-7">
-                                <div className="flex items-center justify-between gap-3 border-b border-[#EEF1F5] pb-4">
-                                    <div className="flex items-center gap-3">
-                                        <span className="h-6 w-1 rounded-full bg-[#36D8E8]" aria-hidden="true" />
+                            <Card className="awo-brutal-box space-y-4 bg-white p-6 sm:p-7">
+                                <div className="flex items-center justify-between gap-3 border-b border-[#CBD2DC] pb-4">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="h-3.5 w-3.5 bg-[#FF5C00]" aria-hidden="true" />
                                         <div>
-                                            <h2 className="text-lg font-extrabold tracking-tight text-[#08090B]">
-                                                Kirim pesan
+                                            <h2 className="font-mono text-base font-black tracking-tight text-[#FF5C00] uppercase sm:text-lg">
+                                                Kirim Pesan
                                             </h2>
-                                            <p className="text-xs text-[#5B6779]">
+                                            <p className="font-mono text-xs text-[#4B5563]">
                                                 Pesan akan diteruskan langsung ke tim pengurus.
                                             </p>
                                         </div>
                                     </div>
-                                    <span className="hidden rounded-full border border-[#36D8E8]/30 bg-[#36D8E8]/10 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-[#0891B2] uppercase sm:inline-block">
+                                    <span className="hidden border border-[#111214] bg-[#ECEEF2] px-2.5 py-1 font-mono text-[10px] font-black tracking-widest text-[#111214] uppercase sm:inline-block">
                                         Direct Form
                                     </span>
                                 </div>
@@ -220,12 +247,38 @@ export default function Contact({ site }) {
                                 {sentNotice && (
                                     <div
                                         role="status"
-                                        className="flex items-center gap-2.5 rounded-xl border border-[#36D8E8]/40 bg-[#08090B] px-4 py-3 text-xs font-bold text-[#36D8E8]"
+                                        className="flex items-center gap-2.5 border-2 border-[#111214] bg-[#FF5C00] px-4 py-3 font-mono text-xs font-black text-white"
                                     >
-                                        <span className="h-2 w-2 rounded-full bg-[#36D8E8] shadow-[0_0_8px_#36D8E8]" />
+                                        <span className="h-2 w-2 bg-white" />
                                         <span>Pesan berhasil dikirim. Terima kasih sudah menghubungi kami!</span>
                                     </div>
                                 )}
+
+                                {/* Quick Topic Chips */}
+                                <div className="space-y-1.5">
+                                    <span className="block font-mono text-[10px] font-black tracking-widest text-[#4B5563] uppercase">
+                                        Pilih Topik Cepat (Opsional):
+                                    </span>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {QUICK_PROMPTS.map((topic) => {
+                                            const activeTopic = data.subject === topic;
+                                            return (
+                                                <button
+                                                    key={topic}
+                                                    type="button"
+                                                    onClick={() => setData('subject', activeTopic ? '' : topic)}
+                                                    className={
+                                                        activeTopic
+                                                            ? 'border border-[#111214] bg-[#FF5C00] px-2.5 py-1 font-mono text-[11px] font-black text-white'
+                                                            : 'border border-[#CBD2DC] bg-[#F9FAFB] px-2.5 py-1 font-mono text-[11px] font-bold text-[#374151] hover:border-[#FF5C00] hover:text-[#FF5C00]'
+                                                    }
+                                                >
+                                                    {topic}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
 
                                 <Field label="Nama" htmlFor="name" error={errors.name}>
                                     <Input
@@ -269,7 +322,7 @@ export default function Contact({ site }) {
                                     </Field>
                                 </div>
 
-                                <p className="-mt-1 text-xs text-[#5B6779]">
+                                <p className="-mt-1 font-mono text-[11px] text-[#4B5563]">
                                     Isi salah satu agar kami bisa membalas.
                                 </p>
 
@@ -312,9 +365,9 @@ export default function Contact({ site }) {
                                     <Button
                                         type="submit"
                                         disabled={processing}
-                                        className="bg-[#08090B] font-extrabold text-[#36D8E8] ring-1 ring-[#36D8E8]/40 transition hover:bg-[#12161F] hover:ring-[#36D8E8]"
+                                        className="awo-brutal-btn bg-[#FF5C00] font-mono text-xs font-black tracking-wider text-white uppercase hover:bg-[#E04F00]"
                                     >
-                                        {processing ? 'Mengirim...' : 'Kirim pesan'}
+                                        {processing ? 'Mengirim...' : 'Kirim Pesan →'}
                                     </Button>
                                 </div>
                             </Card>

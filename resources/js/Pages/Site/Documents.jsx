@@ -1,11 +1,14 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import PublicLayout, { Section } from '@/Components/PublicLayout';
 import { Empty } from '@/Components/SiteCards';
 import { Badge, Pagination, cx } from '@/Components/ui';
 
 export default function Documents({ documents, categories, category }) {
+    const { site } = usePage().props;
+    const siteName = site?.name || 'Arek Wetan Organizer';
     const items = documents?.data ?? [];
     const activeCategory = category ?? '';
+    const totalDocs = typeof documents?.total === 'number' ? documents.total : items.length;
 
     const tab = (href, label, on) => (
         <Link
@@ -13,10 +16,10 @@ export default function Documents({ documents, categories, category }) {
             href={href}
             aria-current={on ? 'page' : undefined}
             className={cx(
-                'rounded-full border px-3.5 py-1.5 text-xs font-extrabold tracking-wide transition sm:text-sm',
+                'border px-3.5 py-1.5 font-mono text-xs font-black tracking-wider uppercase transition sm:text-xs',
                 on
-                    ? 'border-[#36D8E8] bg-[#36D8E8] text-[#08090B] shadow-[0_0_16px_rgba(54,216,232,0.3)]'
-                    : 'border-white/15 bg-white/[0.04] text-[#94A3B8] hover:border-[#36D8E8]/50 hover:bg-white/[0.08] hover:text-white',
+                    ? 'border-[#111214] bg-[#FF5C00] text-white'
+                    : 'border-[#CBD2DC] bg-white text-[#374151] hover:border-[#FF5C00] hover:text-[#FF5C00]',
             )}
         >
             {label}
@@ -25,74 +28,86 @@ export default function Documents({ documents, categories, category }) {
 
     return (
         <PublicLayout title="Dokumen">
-            {/* Header Banner Gelap + Filter Kategori Beraksen Cyan */}
-            <section className="relative overflow-hidden border-b border-white/10 bg-[#08090B] text-white">
-                <div className="awo-hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-                <div
-                    className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#36D8E8]/15 blur-3xl"
-                    aria-hidden="true"
-                />
+            {/* Header Banner Modular Grid Beraksen Safety Orange */}
+            <section className="relative overflow-hidden border-b border-[#CBD2DC] bg-[#ECEEF2] text-[#111214]">
+                <div className="awo-hero-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
 
-                <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#36D8E8]/35 bg-[#36D8E8]/10 px-3.5 py-1 text-[11px] font-bold tracking-widest text-[#36D8E8] uppercase">
-                        <span className="h-2 w-2 rounded-full bg-[#36D8E8] shadow-[0_0_8px_#36D8E8]" />
-                        <span>Arsip &amp; Publikasi Resmi</span>
-                    </div>
+                {site?.hero && (
+                    <img
+                        src={site.hero}
+                        alt=""
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 mix-blend-multiply"
+                    />
+                )}
 
-                    <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-6xl">Dokumen publik</h1>
-                    <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-[#94A3B8] sm:text-base">
-                        Kumpulan dokumen, regulasi, panduan, dan berkas publik Arek Wetan Organizer yang dapat diakses dan diunduh.
-                    </p>
+                <div className="relative mx-auto max-w-6xl border-x border-[#CBD2DC]">
+                    <div className="relative px-4 py-12 sm:px-6 sm:py-16">
+                        <span className="pointer-events-none absolute left-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
+                        <span className="pointer-events-none absolute right-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
 
-                    <div className="mt-6 flex flex-wrap gap-2" role="navigation" aria-label="Filter kategori dokumen">
-                        {tab('/dokumen', 'Semua', activeCategory === '')}
-                        {Object.entries(categories ?? {}).map(([k, v]) =>
-                            tab(`/dokumen?category=${k}`, v, activeCategory === String(k)),
-                        )}
+                        <div className="inline-flex items-center gap-2 border border-[#111214] bg-white px-3 py-1 font-mono text-[11px] font-black tracking-widest text-[#111214] uppercase">
+                            <span className="h-2 w-2 bg-[#FF5C00]" />
+                            <span>Arsip &amp; Publikasi Resmi</span>
+                        </div>
+
+                        <h1 className="mt-4 text-4xl font-black leading-[0.96] tracking-tighter text-[#111214] uppercase sm:text-6xl">
+                            Dokumen Publik
+                        </h1>
+
+                        <p className="mt-3 max-w-2xl font-mono text-xs font-bold leading-relaxed text-[#374151] sm:text-sm">
+                            Kumpulan dokumen, regulasi, panduan, dan berkas publik {siteName} yang dapat diakses dan diunduh.
+                        </p>
+
+                        <div className="mt-6 flex flex-wrap gap-2" role="navigation" aria-label="Filter kategori dokumen">
+                            {tab('/dokumen', 'Semua', activeCategory === '')}
+                            {Object.entries(categories ?? {}).map(([k, v]) =>
+                                tab(`/dokumen?category=${k}`, v, activeCategory === String(k)),
+                            )}
+                        </div>
                     </div>
                 </div>
             </section>
 
             {/* Daftar Dokumen */}
             <Section className="py-10">
-                <div className="mb-5 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <span className="h-6 w-1 rounded-full bg-[#36D8E8]" aria-hidden="true" />
-                        <h2 className="text-lg font-extrabold tracking-tight text-[#08090B]">
+                <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#CBD2DC] pb-3">
+                    <div className="flex items-center gap-2.5">
+                        <span className="h-3.5 w-3.5 bg-[#FF5C00]" aria-hidden="true" />
+                        <h2 className="font-mono text-lg font-black tracking-tight text-[#FF5C00] uppercase sm:text-xl">
                             {activeCategory
                                 ? `Kategori: ${categories?.[activeCategory] ?? activeCategory}`
                                 : 'Semua Dokumen'}
                         </h2>
                     </div>
                     {typeof documents?.total === 'number' && (
-                        <span className="rounded-full border border-[#DDE2E9] bg-white px-3 py-0.5 text-xs font-bold tabular-nums text-[#0891B2]">
-                            {documents.total} berkas
+                        <span className="border border-[#CBD2DC] bg-white px-3 py-1 font-mono text-xs font-black tabular-nums text-[#111214] uppercase">
+                            [{totalDocs} BERKAS]
                         </span>
                     )}
                 </div>
 
                 {items.length === 0 ? (
-                    <div className="rounded-2xl border border-[#DDE2E9] bg-white p-2 shadow-sm">
+                    <div className="awo-brutal-box bg-white px-6 py-10 text-center font-mono text-xs font-bold text-[#4B5563] sm:text-sm">
                         <Empty>Belum ada dokumen publik.</Empty>
                     </div>
                 ) : (
-                    <ul className="divide-y divide-[#EEF1F5] overflow-hidden rounded-2xl border border-[#DDE2E9] bg-white shadow-sm">
+                    <ul className="divide-y divide-[#CBD2DC] overflow-hidden border border-[#CBD2DC] bg-white">
                         {items.map((d) => (
                             <li
                                 key={d.id}
-                                className="group flex flex-wrap items-center justify-between gap-4 border-l-[3px] border-transparent px-5 py-4 transition-all hover:border-[#36D8E8] hover:bg-[#F7FAFC]"
+                                className="group flex flex-wrap items-center justify-between gap-4 border-l-4 border-transparent px-5 py-4 transition-all hover:border-[#FF5C00] hover:bg-[#F9FAFB]"
                             >
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-extrabold text-[#08090B] transition-colors group-hover:text-[#0891B2] sm:text-base">
+                                    <p className="text-sm font-black text-[#111214] transition-colors group-hover:text-[#FF5C00] sm:text-base">
                                         {d.title}
                                     </p>
-                                    <p className="mt-0.5 text-xs font-medium tabular-nums text-[#5B6779]">
+                                    <p className="mt-1 font-mono text-xs font-semibold tabular-nums text-[#4B5563]">
                                         {d.number ? `${d.number} · ` : ''}
                                         {d.date ? `${d.date} · ` : ''}
                                         {d.size}
                                     </p>
                                     {d.description && (
-                                        <p className="mt-1.5 text-xs leading-relaxed text-[#3B4658] sm:text-sm">
+                                        <p className="mt-1.5 font-mono text-xs leading-relaxed text-[#374151]">
                                             {d.description}
                                         </p>
                                     )}
@@ -102,7 +117,7 @@ export default function Documents({ documents, categories, category }) {
                                     <Badge>{d.category}</Badge>
                                     <a
                                         href={`/dokumen/${d.id}/unduh`}
-                                        className="rounded-xl bg-[#08090B] px-4 py-2 text-xs font-extrabold text-[#36D8E8] ring-1 ring-[#36D8E8]/35 transition hover:bg-[#12161F] hover:ring-[#36D8E8] sm:text-sm"
+                                        className="awo-brutal-btn bg-[#FF5C00] px-4 py-2 font-mono text-xs font-black tracking-wider text-white uppercase hover:bg-[#E04F00]"
                                     >
                                         Unduh
                                     </a>
