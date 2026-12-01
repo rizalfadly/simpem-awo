@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\PublicMediaController;
 use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\VerificationController;
 use Illuminate\Support\Facades\Route;
+
+// Publik: tujuan QR Code pada kartu anggota
+Route::get('/verifikasi/{token}', VerificationController::class)->middleware('throttle:60,1')->name('verify');
 
 // ---------- Website publik (tanpa login) ----------
 Route::middleware('throttle:120,1')->group(function () {

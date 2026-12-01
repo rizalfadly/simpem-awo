@@ -234,6 +234,11 @@ export default function AppLayout({ children }) {
                 { href: '/finance', label: 'Laporan Keuangan', activeIf: url === '/finance' || url.startsWith('/finance/reports') || url.startsWith('/finance?') },
                 ['finance.view', 'finance.record', 'finance.review', 'finance.approve', 'finance.publish'].some(can) && { href: '/finance/transactions', label: 'Buku Kas' },
                 { href: '/finance/disputes', label: 'Sanggahan' },
+                user?.member_id && { href: '/dues/me', label: 'Iuran Saya' },
+                can('dues.view') && { href: '/dues/billings', label: 'Tagihan Iuran' },
+                can('dues.view') && { href: '/dues/arrears', label: 'Tunggakan Iuran' },
+                can('dues.view') && { href: '/dues/recap', label: 'Rekap Iuran' },
+                can('dues.manage') && { href: '/dues/types', label: 'Jenis Iuran' },
             ],
         },
         {

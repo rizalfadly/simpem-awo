@@ -94,7 +94,7 @@ function DisputeForm({ report, transactions }) {
     );
 }
 
-export default function ReportShow({ report, workflow, events, transactions, disputes, can, separation }) {
+export default function ReportShow({ report, workflow, events, transactions, disputes, can, separation, auto_publish }) {
     const post = (action, data = {}) => router.post(`/finance/reports/${report.id}/${action}`, data, keep);
     const ask = (msg, fn) => window.confirm(msg) && fn();
     const askNote = (label, fn) => {
@@ -165,7 +165,9 @@ export default function ReportShow({ report, workflow, events, transactions, dis
                         )}
                         {can.approve && (
                             <>
-                                <Button onClick={() => ask('Setujui laporan ini?', () => post('approve', { decision: 'approve' }))}>Setujui</Button>
+                                <Button onClick={() => ask(auto_publish ? 'Setujui dan publikasikan laporan ini? Semua anggota yang login dapat melihat laporan dan bukti transaksinya. Tindakan ini final.' : 'Setujui laporan ini?', () => post('approve', { decision: 'approve' }))}>
+                                    {auto_publish ? 'Setujui & publikasikan' : 'Setujui'}
+                                </Button>
                                 <Button variant="danger" onClick={() => askNote('Catatan pengembalian (wajib):', (note) => post('approve', { decision: 'return', note }))}>
                                     Kembalikan ke bendahara
                                 </Button>

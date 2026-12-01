@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\FinanceCategory;
 use App\Models\FinanceReport;
 use App\Models\FinanceTransaction;
+use App\Support\DuesLedger;
 use App\Support\FinanceAccess;
 use App\Support\FinanceFiles;
 use App\Support\FinanceReference;
@@ -22,7 +23,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class FinanceTransactionController extends Controller
 {
-    /** Buku kas lengkap (termasuk draf). Untuk pengurus keuangan. */
+    /** Buku kas lengkap (termasuk draf). Untuk pengurus keuangan. Menampilkan saldo organisasi dan saldo berjalan. */
     public function index(Request $request): Response
     {
         $user = $request->user();
@@ -36,7 +37,7 @@ class FinanceTransactionController extends Controller
             'month'    => (string) $request->query('month', ''),
         ];
 
-        $items = FinanceTransaction::query()
+        $paginator = FinanceTransaction::query()
             ->with(['category:id,name', 'report:id,year,month,status', 'activity:id,title'])
             ->when($filters['q'] !== '', fn ($q) => $q->where(function ($q) use ($filters) {
                 $s = '%'.$filters['q'].'%';
@@ -50,17 +51,43 @@ class FinanceTransactionController extends Controller
                 ->whereMonth('transaction_date', (int) substr($filters['month'], 5, 2)))
             ->orderByDesc('transaction_date')->orderByDesc('id')
             ->paginate(20)
-            ->withQueryString()
-            ->through(fn (FinanceTransaction $t) => [
+            ->withQueryString();
+
+        // Saldo organisasi = seluruh kas masuk - kas keluar yang tercatat (termasuk yang belum disetujui).
+        $balanceOf = fn ($query) => (int) (clone $query)->where('type', 'income')->sum('amount') - (int) (clone $query)->where('type', 'expense')->sum('amount');
+        $total = $balanceOf(FinanceTransaction::query());
+
+        // Saldo berjalan hanya bermakna jika buku kas tidak disaring (urutan penuh).
+        $running = collect($filters)->every(fn ($v) => $v === '');
+        $balance = null;
+        $first = $paginator->getCollection()->first();
+        if ($running && $first) {
+            $date = $first->transaction_date->toDateString();
+            $newer = FinanceTransaction::query()->where(fn ($q) => $q
+                ->whereDate('transaction_date', '>', $date)
+                ->orWhere(fn ($q) => $q->whereDate('transaction_date', $date)->where('id', '>', $first->id)));
+            $balance = $total - $balanceOf($newer);
+        }
+
+        $items = $paginator->through(function (FinanceTransaction $t) use (&$balance) {
+            $row = [
                 'id' => $t->id, 'reference' => $t->reference, 'date' => $t->transaction_date->format('d/m/Y'),
                 'type' => $t->type, 'category' => $t->category->name, 'description' => $t->description,
                 'amount' => $t->amount, 'has_proof' => $t->hasProof(), 'activity' => $t->activity?->title,
                 'report_id' => $t->report_id, 'report_label' => $t->report->label(), 'report_status' => $t->report->statusLabel(),
-            ]);
+                'balance_after' => $balance,
+            ];
+            if ($balance !== null) {
+                $balance -= $t->type === 'income' ? $t->amount : -$t->amount;   // mundur ke baris yang lebih lama
+            }
+
+            return $row;
+        });
 
         return Inertia::render('Finance/Ledger', [
             'items'      => $items,
             'filters'    => $filters,
+            'summary'    => ['total' => $total, 'running' => $running],
             'categories' => FinanceCategory::orderBy('type')->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'type']),
             'can_record' => $user->can('finance.record'),
         ]);
@@ -128,6 +155,10 @@ class FinanceTransactionController extends Controller
 
     public function edit(Request $request, FinanceTransaction $transaction): Response|RedirectResponse
     {
+        if (DuesLedger::isLedgerLinked($transaction)) {
+            return to_route('finance.transactions.show', $transaction)->with('error', 'Transaksi ini berasal dari pembayaran iuran dan diubah lewat menu Tagihan Iuran.');
+        }
+
         if (! $transaction->report->isEditable()) {
             return to_route('finance.transactions.show', $transaction)->with('error', 'Laporan sudah diajukan; transaksi terkunci.');
         }
@@ -147,6 +178,10 @@ class FinanceTransactionController extends Controller
 
     public function update(Request $request, FinanceTransaction $transaction): RedirectResponse
     {
+        if (DuesLedger::isLedgerLinked($transaction)) {
+            return back()->with('error', 'Transaksi ini berasal dari pembayaran iuran. Ubah atau batalkan lewat menu Tagihan Iuran agar data iuran dan kas tetap sama.');
+        }
+
         if (! $transaction->report->isEditable()) {
             return back()->with('error', 'Laporan sudah diajukan; transaksi terkunci.');
         }
@@ -176,6 +211,10 @@ class FinanceTransactionController extends Controller
 
     public function destroy(FinanceTransaction $transaction): RedirectResponse
     {
+        if (DuesLedger::isLedgerLinked($transaction)) {
+            return back()->with('error', 'Transaksi ini berasal dari pembayaran iuran. Ubah atau batalkan lewat menu Tagihan Iuran agar data iuran dan kas tetap sama.');
+        }
+
         if (! $transaction->report->isEditable()) {
             return back()->with('error', 'Laporan sudah diajukan; transaksi terkunci.');
         }

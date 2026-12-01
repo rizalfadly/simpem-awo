@@ -17,6 +17,12 @@ return [
          | Ubah ke true (SIMPEM_FINANCE_EARLY_SUBMISSION=true) hanya untuk uji coba.
          */
         'allow_early_submission' => env('SIMPEM_FINANCE_EARLY_SUBMISSION', false),
+
+        /*
+         | Persetujuan Ketua langsung mempublikasikan laporan (alur: Bendahara -> Wakil Ketua -> Ketua).
+         | Set false (SIMPEM_FINANCE_AUTO_PUBLISH=false) untuk memakai langkah "Publikasikan" terpisah setelah disetujui.
+         */
+        'auto_publish' => env('SIMPEM_FINANCE_AUTO_PUBLISH', true),
     ],
 
     'assets' => [

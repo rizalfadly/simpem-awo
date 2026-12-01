@@ -115,6 +115,7 @@ class FinanceController extends Controller
                 'dispute'    => $report->status === 'published' && $user->member_id !== null,
             ],
             'separation' => FinanceAccess::separationEnforced(),
+            'auto_publish' => (bool) config('simpem.finance.auto_publish'),
         ]);
     }
 
@@ -198,9 +199,17 @@ class FinanceController extends Controller
                 ? ['status' => 'approved', 'approved_by' => $request->user()->id, 'approved_at' => now(), 'approval_note' => $data['note'] ?? null]
                 : ['status' => 'revision', 'approved_by' => $request->user()->id, 'approved_at' => now(), 'approval_note' => $data['note']]);
             FinanceReportEvent::log($report, $approve ? 'approved' : 'returned_by_approver', $data['note'] ?? null);
+
+            // Alur revisi: persetujuan Ketua = laporan langsung terlihat semua anggota (transparansi).
+            if ($approve && config('simpem.finance.auto_publish')) {
+                $report->update(['status' => 'published', 'published_by' => $request->user()->id, 'published_at' => now()]);
+                FinanceReportEvent::log($report, 'published', 'Dipublikasikan otomatis saat persetujuan Ketua');
+            }
         });
 
-        return back()->with('success', $approve ? 'Laporan disetujui. Siap dipublikasikan.' : 'Laporan dikembalikan ke bendahara.');
+        return back()->with('success', $approve
+            ? (config('simpem.finance.auto_publish') ? 'Laporan disetujui dan dipublikasikan ke seluruh anggota.' : 'Laporan disetujui. Siap dipublikasikan.')
+            : 'Laporan dikembalikan ke bendahara.');
     }
 
     public function publish(Request $request, FinanceReport $report): RedirectResponse

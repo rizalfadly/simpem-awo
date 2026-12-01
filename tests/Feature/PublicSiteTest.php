@@ -360,7 +360,7 @@ class PublicSiteTest extends TestCase
         $admin = $this->user(['site.manage']);
         $base = ['name' => 'AWO Surabaya', 'tagline' => 'Pemuda Wetan Bergerak'];
 
-        $this->actingAs($admin)->put('/site/settings', $base + ['facebook' => 'javascript:alert(1)'])->assertSessionHasErrors('facebook');
+        $this->actingAs($admin)->put('/site/settings', $base + ['tiktok' => 'javascript:alert(1)'])->assertSessionHasErrors('tiktok');
         $this->actingAs($admin)->put('/site/settings', $base + ['instagram' => 'nama salah!'])->assertSessionHasErrors('instagram');
         $this->actingAs($admin)->put('/site/settings', array_merge($base, ['name' => '']))->assertSessionHasErrors('name');
 

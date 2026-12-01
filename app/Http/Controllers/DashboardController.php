@@ -132,6 +132,31 @@ class DashboardController extends Controller
             }
         }
 
+        if (\App\Support\FinanceAccess::internal($user)) {
+            $recorded = (int) \App\Models\FinanceTransaction::where('type', 'income')->sum('amount') - (int) \App\Models\FinanceTransaction::where('type', 'expense')->sum('amount');
+            $stats[] = ['label' => 'Saldo kas tercatat', 'value' => ($recorded < 0 ? '-' : '').'Rp '.number_format(abs($recorded), 0, ',', '.')];
+        }
+
+        if ($user->can('dues.view')) {
+            $arrears = \App\Models\DueCharge::query()
+                ->join('due_billings', 'due_billings.id', '=', 'due_charges.billing_id')
+                ->whereIn('due_charges.status', ['unpaid', 'partial'])
+                ->where('due_billings.due_date', '<', today()->toDateString())
+                ->distinct()->count('due_charges.member_id');
+            if ($arrears > 0) {
+                $stats[] = ['label' => 'Anggota menunggak iuran', 'value' => $arrears];
+            }
+        }
+
+        $myDues = null;
+        if ($user->member_id) {
+            $overdue = \App\Models\DueCharge::with('billing:id,due_date')->where('member_id', $user->member_id)->whereIn('status', ['unpaid', 'partial'])
+                ->whereHas('billing', fn ($b) => $b->where('due_date', '<', today()))->get();
+            if ($overdue->isNotEmpty()) {
+                $myDues = ['count' => $overdue->count(), 'amount' => (int) $overdue->sum(fn ($c) => $c->outstanding())];
+            }
+        }
+
         $news = NewsPost::where('status', 'published')
             ->orderByDesc('published_at')
             ->limit(3)
@@ -167,6 +192,7 @@ class DashboardController extends Controller
             'news'          => $news,
             'my_loans'      => $myLoans,
             'promos'        => $promos,
+            'my_dues'       => $myDues,
             'access'        => $access,
             'last_login_at' => $user->last_login_at?->format('d/m/Y H:i'),
         ]);

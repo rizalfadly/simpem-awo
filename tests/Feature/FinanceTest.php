@@ -29,6 +29,7 @@ class FinanceTest extends TestCase
         Storage::fake('local');
         $this->seed(RolePermissionSeeder::class);
         $this->seed(FinanceCategorySeeder::class);
+        config(['simpem.finance.auto_publish' => false]);   // uji alur dengan langkah "Publikasikan" terpisah; mode otomatis diuji di DuesTest
     }
 
     private function user(array $permissions = []): User

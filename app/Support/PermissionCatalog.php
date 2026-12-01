@@ -72,6 +72,13 @@ final class PermissionCatalog
                 ],
             ],
             [
+                'label' => 'Manajemen Iuran',
+                'items' => [
+                    'dues.view'   => 'Melihat tagihan, tunggakan, dan rekap iuran seluruh anggota',
+                    'dues.manage' => 'Mengelola jenis iuran, menerbitkan tagihan, membebaskan tagihan (mencatat pembayaran juga butuh finance.record)',
+                ],
+            ],
+            [
                 'label' => 'Keuangan',
                 'items' => [
                     'finance.view'    => 'Melihat buku kas, draf laporan, dan riwayat perubahan',

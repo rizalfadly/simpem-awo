@@ -4,7 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import { Badge, Button, Card, Input, PageHeader, Pagination, Select } from '@/Components/ui';
 import { rupiah } from '@/lib/format';
 
-export default function Ledger({ items, filters, categories, can_record }) {
+export default function Ledger({ items, filters, categories, can_record, summary }) {
     const [q, setQ] = useState(filters.q ?? '');
     const [month, setMonth] = useState(filters.month ?? '');
 
@@ -31,6 +31,12 @@ export default function Ledger({ items, filters, categories, can_record }) {
                     )
                 }
             />
+
+            <div className="mb-6 rounded-lg border border-[#DDE2E9] bg-white px-6 py-5">
+                <p className="text-sm text-[#5B6779]">Saldo organisasi (tercatat)</p>
+                <p className={`mt-1 text-4xl font-extrabold tabular-nums tracking-tight ${summary.total < 0 ? 'text-[#B3202A]' : ''}`}>{rupiah(summary.total)}</p>
+                <p className="mt-1 text-xs text-[#8A94A4]">Seluruh kas masuk dikurangi kas keluar yang sudah dicatat, termasuk yang laporannya belum disetujui.</p>
+            </div>
 
             <Card>
                 <form
@@ -69,12 +75,13 @@ export default function Ledger({ items, filters, categories, can_record }) {
                                 <th className="px-3 py-3 font-semibold">Laporan</th>
                                 <th className="px-3 py-3 font-semibold">Bukti</th>
                                 <th className="px-4 py-3 text-right font-semibold">Nominal</th>
+                                {summary.running && <th className="px-4 py-3 text-right font-semibold">Saldo</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[#EEF1F5]">
                             {items.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="px-4 py-10 text-center text-[#5B6779]">
+                                    <td colSpan={6} className="px-4 py-10 text-center text-[#5B6779]">
                                         Tidak ada transaksi yang cocok.
                                     </td>
                                 </tr>
@@ -102,6 +109,7 @@ export default function Ledger({ items, filters, categories, can_record }) {
                                         {t.type === 'expense' ? '-' : '+'}
                                         {rupiah(t.amount)}
                                     </td>
+                                    {summary.running && <td className="px-4 py-3 text-right tabular-nums text-[#3B4658]">{rupiah(t.balance_after)}</td>}
                                 </tr>
                             ))}
                         </tbody>

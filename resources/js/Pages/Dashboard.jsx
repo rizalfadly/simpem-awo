@@ -1,8 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { rupiah } from '@/lib/format';
 import { Badge, Card, PageHeader } from '@/Components/ui';
 
-export default function Dashboard({ stats, recent, access, last_login_at, upcoming = [], news = [], my_loans = [], promos = [] }) {
+export default function Dashboard({ stats, recent, access, last_login_at, upcoming = [], news = [], my_loans = [], promos = [], my_dues = null }) {
     const { auth } = usePage().props;
     const user = auth.user;
     const isSuper = auth.permissions.includes('*');
@@ -47,6 +48,20 @@ export default function Dashboard({ stats, recent, access, last_login_at, upcomi
                         ))}
                     </ul>
                 </section>
+            )}
+
+            {my_dues && (
+                <div role="alert" className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E7B9BC] bg-[#FBEFF0] px-5 py-4">
+                    <div>
+                        <p className="text-sm font-bold text-[#8F1B24]">Iuran Anda menunggak</p>
+                        <p className="text-sm text-[#8F1B24]">
+                            {my_dues.count} tagihan lewat jatuh tempo, total {rupiah(my_dues.amount)}. Pembayaran dicatat oleh bendahara.
+                        </p>
+                    </div>
+                    <Link href="/dues/me" className="rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-[#8F1B24] hover:bg-[#FBEFF0]">
+                        Lihat rincian
+                    </Link>
+                </div>
             )}
 
             {promos.length > 0 && (
