@@ -6,22 +6,28 @@ export function ActivityCard({ a }) {
     return (
         <Link
             href={`/kegiatan/${a.slug}`}
-            className="group block rounded-2xl border border-[#DDE2E9] bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#36D8E8]/80 hover:shadow-md"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-[#DDE2E9] bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#36D8E8]/80 hover:shadow-md sm:flex-row"
         >
-            <div className="flex items-start justify-between gap-2">
-                <h3 className="text-base font-bold leading-tight text-[#08090B] transition-colors group-hover:text-[#0891B2]">
+            {a.flyer ? (
+                <div className="aspect-[4/5] w-full shrink-0 self-start bg-[#0E1116] sm:w-36">
+                    <img src={a.flyer} alt={`Flyer ${a.title}`} loading="lazy" className="h-full w-full object-contain" />
+                </div>
+            ) : (
+                <div className="flex shrink-0 flex-col items-center justify-center bg-[#FF5C00] py-4 text-white sm:w-36">
+                    <span className="text-4xl font-black leading-none">{a.day}</span>
+                    <span className="mt-1 text-sm font-bold uppercase">{a.month}</span>
+                </div>
+            )}
+
+            <div className="min-w-0 flex-1 p-5">
+                <Badge tone={phaseTone[a.phase]}>{phaseLabel[a.phase]}</Badge>
+                <h3 className="mt-2 text-base font-bold leading-tight text-[#08090B] group-hover:text-[#0891B2]">
                     {a.title}
                 </h3>
-                <Badge tone={phaseTone[a.phase]}>{phaseLabel[a.phase]}</Badge>
+                <p className="mt-2 text-sm tabular-nums text-[#5B6779]">{a.when}</p>
+                {a.location && <p className="text-sm text-[#5B6779]">{a.location}</p>}
+                {a.division && <p className="mt-3 text-xs font-semibold text-[#7A8B8C]">{a.division}</p>}
             </div>
-            <p className="mt-2 text-sm tabular-nums text-[#5B6779]">{a.when}</p>
-            {a.location && <p className="text-sm text-[#5B6779]">{a.location}</p>}
-            {a.division && (
-                <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A8B8C]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#36D8E8]" aria-hidden="true" />
-                    <span>{a.division}</span>
-                </p>
-            )}
         </Link>
     );
 }

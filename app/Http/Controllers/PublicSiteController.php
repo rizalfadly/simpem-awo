@@ -136,6 +136,14 @@ class PublicSiteController extends Controller
         ], str($a->public_summary)->limit(150)->toString());
     }
 
+        public function flyer(string $slug): StreamedResponse
+    {
+        $a = $this->activities()->where('public_slug', $slug)->firstOrFail();
+        abort_unless($a->flyer_path && Storage::disk('local')->exists($a->flyer_path), 404);
+
+        return Storage::disk('local')->response($a->flyer_path);
+    }
+
     public function newsIndex(Request $request): Response
     {
         $q = trim((string) $request->query('q', ''));
@@ -307,6 +315,9 @@ class PublicSiteController extends Controller
         return [
             'slug' => $a->public_slug, 'title' => $a->title, 'location' => $a->location, 'division' => $a->division?->name, 'phase' => $phase,
             'when' => $a->starts_at->format('d/m/Y H:i').' - '.$a->ends_at->format($sameDay ? 'H:i' : 'd/m/Y H:i'),
+            'flyer' => $a->flyer_path ? "/publik/kegiatan/{$a->public_slug}/flyer?v={$a->updated_at?->timestamp}" : null,
+            'day' => $a->starts_at->format('d'),
+            'month' => $a->starts_at->locale('id')->translatedFormat('M'),
         ];
     }
 

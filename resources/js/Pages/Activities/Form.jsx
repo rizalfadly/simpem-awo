@@ -4,7 +4,7 @@ import { Button, Card, Field, Input, PageHeader, Select, inputCls } from '@/Comp
 
 export default function Form({ activity, options, defaults }) {
     const editing = !!activity;
-    const { data, setData, post, put, processing, errors } = useForm({
+    const { data, setData, post, transform, processing, errors } = useForm({
         title: activity?.title ?? '',
         category: activity?.category ?? '',
         period_id: activity?.period_id ?? defaults.period_id ?? '',
@@ -14,8 +14,17 @@ export default function Form({ activity, options, defaults }) {
         location: activity?.location ?? '',
         starts_at: activity?.starts_at ?? '',
         ends_at: activity?.ends_at ?? '',
+        flyer: null,
     });
     const set = (k) => (e) => setData(k, e.target.value);
+
+    const submit = (e) => {
+        e.preventDefault();
+
+        // PHP tidak bisa membaca file dari request PUT, jadi dikirim sebagai POST + _method
+        transform((d) => (editing ? { ...d, _method: 'put' } : d));
+        post(editing ? `/activities/${activity.id}` : '/activities', { forceFormData: true });
+    };
 
     return (
         <AppLayout>
@@ -25,13 +34,7 @@ export default function Form({ activity, options, defaults }) {
                 description={editing ? activity.code : 'Kegiatan dibuat sebagai draf. Lengkapi proposal, panitia, dan anggaran setelahnya.'}
             />
 
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    editing ? put(`/activities/${activity.id}`) : post('/activities');
-                }}
-                noValidate
-            >
+            <form onSubmit={submit} noValidate>
                 <Card className="max-w-3xl space-y-5 p-6">
                     <Field label="Nama kegiatan" htmlFor="title" error={errors.title}>
                         <Input id="title" value={data.title} onChange={set('title')} />
@@ -87,6 +90,21 @@ export default function Form({ activity, options, defaults }) {
 
                     <Field label="Deskripsi singkat" htmlFor="description" error={errors.description}>
                         <textarea id="description" rows={4} value={data.description} onChange={set('description')} className={inputCls} />
+                    </Field>
+
+                    <Field
+                        label="Flyer / pamflet (opsional)"
+                        htmlFor="flyer"
+                        error={errors.flyer}
+                        hint={editing ? 'JPG/PNG maks. 2 MB. Kosongkan jika tidak ingin mengganti.' : 'JPG/PNG maks. 2 MB.'}
+                    >
+                        <input
+                            id="flyer"
+                            type="file"
+                            accept="image/jpeg,image/png"
+                            onChange={(e) => setData('flyer', e.target.files[0] ?? null)}
+                            className={inputCls}
+                        />
                     </Field>
 
                     <div className="flex gap-2 border-t border-[#EEF1F5] pt-5">

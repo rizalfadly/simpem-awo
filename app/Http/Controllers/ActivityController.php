@@ -94,7 +94,11 @@ class ActivityController extends Controller
             $data['status'] = 'draft';
             $data['created_by'] = $request->user()->id;
 
-            return Activity::create($data);
+            unset($data['flyer']);
+            $activity = Activity::create($data);
+            $this->saveFlyer($request, $activity);
+
+            return $activity;
         });
 
         return to_route('activities.show', $activity)->with('success', "Kegiatan {$activity->code} dibuat sebagai draf.");
@@ -253,7 +257,10 @@ class ActivityController extends Controller
             return back()->with('error', 'Kegiatan yang sudah selesai atau dibatalkan tidak dapat diubah.');
         }
 
-        $activity->update($request->validate($this->rules(), $this->messages()));
+        $data = $request->validate($this->rules(), $this->messages());
+        unset($data['flyer']);
+        $activity->update($data);
+        $this->saveFlyer($request, $activity);
 
         return to_route('activities.show', $activity)->with('success', 'Data kegiatan diperbarui.');
     }
@@ -410,7 +417,18 @@ class ActivityController extends Controller
             'location'      => ['nullable', 'string', 'max:190'],
             'starts_at'     => ['required', 'date'],
             'ends_at'       => ['required', 'date', 'after_or_equal:starts_at'],
+            'flyer' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
+    }
+
+    private function saveFlyer(Request $request, Activity $activity): void
+    {
+        if (! $request->hasFile('flyer')) {
+            return;
+        }
+
+        $this->deleteFile($activity->flyer_path);
+        $activity->update(['flyer_path' => $request->file('flyer')->store("activities/{$activity->id}/flyer", 'local')]);
     }
 
     private function messages(): array

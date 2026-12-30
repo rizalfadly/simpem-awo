@@ -20,7 +20,7 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::get('/galeri', [PublicSiteController::class, 'gallery'])->name('site.gallery');
     Route::get('/galeri/{album}', [PublicSiteController::class, 'album'])->whereNumber('album')->name('site.album');
     Route::get('/dokumen', [PublicSiteController::class, 'documentsIndex'])->name('site.documents');
-    Route::get('/dokumen/{document}/lihat', [PublicSiteController::class, 'preview'])->name('site.documents.preview');
+    Route::get('/dokumen/{document}/lihat', [PublicSiteController::class, 'preview'])->whereNumber('document')->name('site.documents.preview');
     Route::get('/dokumen/{document}/unduh', [PublicSiteController::class, 'download'])->whereNumber('document')->name('site.documents.download');
     Route::get('/mitra', [PublicSiteController::class, 'partnersIndex'])->name('site.partners');
     Route::get('/mitra/{slug}', [PublicSiteController::class, 'partner'])->name('site.partner');
@@ -35,4 +35,5 @@ Route::middleware('throttle:600,1')->prefix('publik')->group(function () {
     Route::get('/mitra/{partner}/logo', [PublicMediaController::class, 'partnerLogo'])->whereNumber('partner');
     Route::get('/mitra/produk/{product}/foto', [PublicMediaController::class, 'productPhoto'])->whereNumber('product');
     Route::get('/situs/{kind}', [PublicMediaController::class, 'site']);
+    Route::get('/kegiatan/{slug}/flyer', [PublicSiteController::class, 'flyer']);
 });
