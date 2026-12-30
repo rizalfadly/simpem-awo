@@ -130,11 +130,14 @@ class ArchiveController extends Controller
     {
         abort_unless($request->user()->can('view', $document), 403);
 
-        if (! Storage::disk('local')->exists($document->file_path)) {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        if (! $disk->exists($document->file_path)) {
             return back()->with('error', 'Berkas tidak ditemukan di penyimpanan.');
         }
 
-        return Storage::disk('local')->download($document->file_path, $document->original_name, ['X-Content-Type-Options' => 'nosniff']);
+        return $disk->download($document->file_path, $document->original_name, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     private function validated(Request $request, bool $fileRequired): array

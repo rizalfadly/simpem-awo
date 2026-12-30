@@ -136,12 +136,15 @@ class PublicSiteController extends Controller
         ], str($a->public_summary)->limit(150)->toString());
     }
 
-        public function flyer(string $slug): StreamedResponse
+    public function flyer(string $slug): StreamedResponse
     {
         $a = $this->activities()->where('public_slug', $slug)->firstOrFail();
-        abort_unless($a->flyer_path && Storage::disk('local')->exists($a->flyer_path), 404);
 
-        return Storage::disk('local')->response($a->flyer_path);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        abort_unless($a->flyer_path && $disk->exists($a->flyer_path), 404);
+
+        return $disk->response($a->flyer_path);
     }
 
     public function newsIndex(Request $request): Response
@@ -211,9 +214,12 @@ class PublicSiteController extends Controller
     public function download(int $document): StreamedResponse
     {
         $d = $this->documents()->findOrFail($document);
-        abort_unless(Storage::disk('local')->exists($d->file_path), 404);
 
-        return Storage::disk('local')->download($d->file_path, $d->original_name, ['X-Content-Type-Options' => 'nosniff']);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($d->file_path), 404);
+
+        return $disk->download($d->file_path, $d->original_name, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     public function preview(int $document): \Illuminate\Http\JsonResponse

@@ -498,10 +498,13 @@ class ActivityController extends Controller
 
     private function download(?string $path, string $baseName): StreamedResponse|RedirectResponse
     {
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        if (! $path || ! $disk->exists($path)) {
             return back()->with('error', 'Berkas tidak ditemukan.');
         }
 
-        return Storage::disk('local')->download($path, $baseName.'.'.pathinfo($path, PATHINFO_EXTENSION));
+        return $disk->download($path, $baseName.'.'.pathinfo($path, PATHINFO_EXTENSION));
     }
 }

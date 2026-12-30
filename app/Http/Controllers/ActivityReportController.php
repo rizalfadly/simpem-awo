@@ -113,12 +113,15 @@ class ActivityReportController extends Controller
     {
         abort_unless($request->user()->can('viewFull', $activity), 403);
 
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
         $path = $activity->report?->file_path;
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $path || ! $disk->exists($path)) {
             return back()->with('error', 'Berkas tidak ditemukan.');
         }
 
-        return Storage::disk('local')->download($path, "LPJ-{$activity->code}.".pathinfo($path, PATHINFO_EXTENSION));
+        return $disk->download($path, "LPJ-{$activity->code}.".pathinfo($path, PATHINFO_EXTENSION));
     }
 
     private function editableReport(Activity $activity): ?ActivityReport
