@@ -1,8 +1,51 @@
 import { Link } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
 import { formatWhen } from '@/Components/SiteCards';
 
-export default function HeroSpotlight({ featured, site, siteName, description, phaseLabel }) {
-    if (!featured) {
+export default function HeroSpotlight({
+    items = [],
+    featured = null,
+    site,
+    siteName,
+    description,
+    phaseLabel,
+}) {
+    const list = items.length > 0 ? items : featured ? [featured] : [];
+    const hasMultiple = list.length > 1;
+
+    const [index, setIndex] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const touchStartX = useRef(null);
+
+    const safeIndex = list.length > 0 ? index % list.length : 0;
+    const current = list[safeIndex] || null;
+
+    useEffect(() => {
+        if (!hasMultiple || paused) return undefined;
+        const timer = window.setInterval(() => {
+            setIndex((prev) => (prev + 1) % list.length);
+        }, 5000);
+        return () => window.clearInterval(timer);
+    }, [hasMultiple, paused, list.length]);
+
+    const goPrev = () => setIndex((prev) => (prev - 1 + list.length) % list.length);
+    const goNext = () => setIndex((prev) => (prev + 1) % list.length);
+
+    const onTouchStart = (e) => {
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+    };
+
+    const onTouchEnd = (e) => {
+        if (!hasMultiple || touchStartX.current === null) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+        const delta = endX - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(delta) < 40) return;
+        if (delta < 0) goNext();
+        else goPrev();
+    };
+
+    if (!current) {
         return (
             <div className="awo-brutal-box overflow-hidden rounded-2xl bg-[var(--aw-surface)]">
                 {site?.hero ? (
@@ -32,16 +75,24 @@ export default function HeroSpotlight({ featured, site, siteName, description, p
         );
     }
 
-    const title = featured.title || 'Agenda Terdekat';
-    const place = featured.location || null;
-    const cover = featured.flyer || null;
-    const dateText = formatWhen(featured.when);
-    const phase = featured.phase || 'running';
+    const title = current.title || 'Agenda Terdekat';
+    const place = current.location || null;
+    const cover = current.flyer || null;
+    const dateText = formatWhen(current.when);
+    const phase = current.phase || 'running';
     const badgeText = phaseLabel?.[phase] || 'Sedang berlangsung';
-    const href = featured.slug ? `/kegiatan/${featured.slug}` : '/kegiatan';
+    const href = current.slug ? `/kegiatan/${current.slug}` : '/kegiatan';
 
     return (
-        <div className="awo-brutal-box overflow-hidden rounded-2xl bg-[var(--aw-surface)]">
+        <div
+            className="awo-brutal-box overflow-hidden rounded-2xl bg-[var(--aw-surface)]"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+        >
             <div className="relative overflow-hidden bg-[#0F0F0E]">
                 {cover ? (
                     <div className="relative h-60 w-full overflow-hidden bg-[#0F0F0E] sm:h-64">
@@ -52,21 +103,22 @@ export default function HeroSpotlight({ featured, site, siteName, description, p
                             className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-xl"
                         />
                         <img
+                            key={current.slug || safeIndex}
                             src={cover}
                             alt={`Flyer ${title}`}
-                            className="relative z-10 h-full w-full object-contain py-2"
+                            className="relative z-10 h-full w-full object-contain py-2 transition-opacity duration-300"
                         />
                     </div>
                 ) : (
                     <div
-                        className="flex h-40 w-full flex-col items-center justify-center text-white sm:h-44"
+                        className="flex h-60 w-full flex-col items-center justify-center text-white sm:h-64"
                         style={{ background: 'linear-gradient(135deg, #1E3A5F 0%, #102136 60%, #264B73 100%)' }}
                     >
                         <span className="font-mono text-4xl font-black leading-none tabular-nums">
-                            {featured.day}
+                            {current.day}
                         </span>
                         <span className="mt-1 font-mono text-xs font-black tracking-widest uppercase opacity-85">
-                            {featured.month}
+                            {current.month}
                         </span>
                     </div>
                 )}
@@ -80,16 +132,68 @@ export default function HeroSpotlight({ featured, site, siteName, description, p
                 >
                     {badgeText}
                 </span>
+
+                {hasMultiple && (
+                    <span className="absolute right-3.5 top-3.5 z-20 rounded-full bg-black/65 px-2.5 py-1 font-mono text-[11px] font-black tabular-nums text-white backdrop-blur-sm">
+                        {safeIndex + 1}/{list.length}
+                    </span>
+                )}
+
+                {hasMultiple && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={goPrev}
+                            aria-label="Event sebelumnya"
+                            className="absolute left-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-sm font-black text-white backdrop-blur-sm transition hover:bg-black/85"
+                        >
+                            ‹
+                        </button>
+                        <button
+                            type="button"
+                            onClick={goNext}
+                            aria-label="Event berikutnya"
+                            className="absolute right-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-sm font-black text-white backdrop-blur-sm transition hover:bg-black/85"
+                        >
+                            ›
+                        </button>
+                    </>
+                )}
             </div>
 
             <div className="space-y-3.5 p-4 sm:p-5">
-                <div>
-                    <p className="font-mono text-[10px] font-black tracking-widest text-[var(--aw-accent)] uppercase">
-                        Event Utama
-                    </p>
-                    <h2 className="mt-0.5 line-clamp-2 text-lg font-black leading-snug tracking-tight text-[var(--aw-ink)] sm:text-xl">
-                        {title}
-                    </h2>
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <p className="font-mono text-[10px] font-black tracking-widest text-[var(--aw-accent)] uppercase">
+                            {hasMultiple ? 'Event Berjalan' : 'Event Utama'}
+                        </p>
+                        <h2 className="mt-0.5 line-clamp-2 text-lg font-black leading-snug tracking-tight text-[var(--aw-ink)] sm:text-xl">
+                            {title}
+                        </h2>
+                    </div>
+
+                    {hasMultiple && (
+                        <div className="mt-1 flex shrink-0 items-center gap-1.5" role="tablist" aria-label="Pilih event">
+                            {list.map((ev, i) => {
+                                const active = i === safeIndex;
+                                return (
+                                    <button
+                                        key={ev.slug || i}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={active}
+                                        aria-label={`Lihat event ${i + 1}: ${ev.title}`}
+                                        onClick={() => setIndex(i)}
+                                        className="h-2 cursor-pointer rounded-full transition-all"
+                                        style={{
+                                            width: active ? '20px' : '8px',
+                                            backgroundColor: active ? 'var(--aw-accent)' : 'var(--aw-surface-alt)',
+                                        }}
+                                    />
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
 
                 {(dateText || place) && (

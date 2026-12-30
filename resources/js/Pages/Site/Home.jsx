@@ -50,6 +50,9 @@ function Band({ eyebrow, title, href, label, alt, children }) {
 export default function Home({ site, stats, news = [], activities = [], albums = [], partners = [] }) {
     const hasContent = activities.length + news.length + albums.length + partners.length > 0;
     const siteName = site?.name || 'Arek Wetan Organizer';
+    const activeActivities = activities.filter((a) => a.phase !== 'done');
+    const runningActivities = activeActivities.filter((a) => a.phase === 'running');
+    const spotlightItems = runningActivities.length > 0 ? runningActivities : activeActivities;
     const description =
         site?.tagline && site.tagline.trim().toLowerCase() !== 'satu tujuan, satu langkah'
             ? site.tagline
@@ -130,7 +133,7 @@ export default function Home({ site, stats, news = [], activities = [], albums =
 
                         <div className="lg:col-span-5">
                             <HeroSpotlight
-                                featured={activities[0] || null}
+                                items={spotlightItems}
                                 site={site}
                                 siteName={siteName}
                                 description={description}
