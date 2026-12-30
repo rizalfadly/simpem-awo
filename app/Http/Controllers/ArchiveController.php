@@ -144,7 +144,7 @@ class ArchiveController extends Controller
             'category'        => ['required', Rule::in(array_keys(ArchiveDocument::CATEGORIES))],
             'document_number' => ['nullable', 'string', 'max:60'],
             'document_date'   => ['nullable', 'date'],
-            'description'     => ['nullable', 'string', 'max:500'],
+            'description'     => ['nullable', 'string', 'max:2000'],
             'activity_id'     => ['nullable', 'integer', 'exists:activities,id'],
             'period_id'       => ['nullable', 'integer', 'exists:periods,id'],
             'access'          => ['required', Rule::in(array_keys(ArchiveDocument::ACCESS))],

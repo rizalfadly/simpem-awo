@@ -1,7 +1,9 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, usePage} from '@inertiajs/react';
 import PublicLayout, { Section } from '@/Components/PublicLayout';
 import { Empty } from '@/Components/SiteCards';
 import { Badge, Pagination, cx } from '@/Components/ui';
+import PreviewModal from '@/Components/PreviewModal';
+import { useState } from 'react';
 
 export default function Documents({ documents, categories, category }) {
     const { site } = usePage().props;
@@ -9,6 +11,7 @@ export default function Documents({ documents, categories, category }) {
     const items = documents?.data ?? [];
     const activeCategory = category ?? '';
     const totalDocs = typeof documents?.total === 'number' ? documents.total : items.length;
+    const [preview, setPreview] = useState(null);
 
     const tab = (href, label, on) => (
         <Link
@@ -107,7 +110,7 @@ export default function Documents({ documents, categories, category }) {
                                         {d.size}
                                     </p>
                                     {d.description && (
-                                        <p className="mt-1.5 font-mono text-xs leading-relaxed text-[#374151]">
+                                        <p className="mt-1.5 whitespace-pre-line font-mono text-xs leading-relaxed text-[#374151]">
                                             {d.description}
                                         </p>
                                     )}
@@ -115,6 +118,15 @@ export default function Documents({ documents, categories, category }) {
 
                                 <div className="flex shrink-0 items-center gap-3">
                                     <Badge>{d.category}</Badge>
+                                    {d.previewable && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreview(d)}
+                                            className="awo-brutal-btn bg-white px-4 py-2 font-mono text-xs font-black tracking-wider text-[#111214] uppercase hover:bg-[#ECEEF2]"
+                                        >
+                                            Lihat
+                                        </button>
+                                    )}
                                     <a
                                         href={`/dokumen/${d.id}/unduh`}
                                         className="awo-brutal-btn bg-[#FF5C00] px-4 py-2 font-mono text-xs font-black tracking-wider text-white uppercase hover:bg-[#E04F00]"
@@ -133,6 +145,7 @@ export default function Documents({ documents, categories, category }) {
                     </div>
                 )}
             </Section>
+            {preview && <PreviewModal doc={preview} onClose={() => setPreview(null)} />}
         </PublicLayout>
     );
 }

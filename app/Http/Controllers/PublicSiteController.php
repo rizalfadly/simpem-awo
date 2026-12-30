@@ -194,6 +194,7 @@ class PublicSiteController extends Controller
                     'id' => $d->id, 'title' => $d->title, 'category' => ArchiveDocument::CATEGORIES[$d->category] ?? $d->category,
                     'number' => $d->document_number, 'date' => $d->document_date?->format('d/m/Y'), 'description' => $d->description,
                     'size' => $this->humanSize($d->size_bytes),
+                    'previewable' => $this->canPreview($d),
                 ]),
             'categories' => ArchiveDocument::CATEGORIES, 'category' => $category,
         ], 'Dokumen publik organisasi');
@@ -205,6 +206,23 @@ class PublicSiteController extends Controller
         abort_unless(Storage::disk('local')->exists($d->file_path), 404);
 
         return Storage::disk('local')->download($d->file_path, $d->original_name, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    public function preview(int $document): \Illuminate\Http\JsonResponse
+    {
+        $d = $this->documents()->findOrFail($document);
+        abort_unless(Storage::disk('local')->exists($d->file_path), 404);
+        abort_unless($this->canPreview($d), 415);
+
+        return response()->json([
+            'mime' => $d->mime,
+            'data' => base64_encode(Storage::disk('local')->get($d->file_path)),
+        ]);
+    }
+
+    private function canPreview(ArchiveDocument $d): bool
+    {
+        return in_array($d->mime, ['application/pdf', 'image/jpeg', 'image/png'], true);
     }
 
     public function partnersIndex(Request $request): Response
