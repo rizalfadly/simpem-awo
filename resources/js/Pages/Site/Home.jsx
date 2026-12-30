@@ -1,18 +1,9 @@
 import { Link } from '@inertiajs/react';
-import PublicLayout, { Section } from '@/Components/PublicLayout';
+import PublicLayout, { Section, phaseLabel } from '@/Components/PublicLayout';
+import HeroSpotlight from '@/Components/HeroSpotlight';
 import { ActivityCard, AlbumCard, NewsCard, PartnerCard } from '@/Components/SiteCards';
 
-const more = (href, label) => (
-    <Link
-        href={href}
-        className="inline-flex items-center gap-1.5 font-mono text-xs font-black tracking-wider text-[#111214] uppercase transition hover:text-[#FF5C00]"
-    >
-        <span>{label}</span>
-        <span aria-hidden="true">→</span>
-    </Link>
-);
-
-const vibes = [
+const VIBES = [
     'AREK WETAN ORGANIZER',
     'KREATIF & KOLABORATIF',
     'RUANG EKSPRESI PEMUDA',
@@ -21,37 +12,34 @@ const vibes = [
     'SOLIDARITAS TANPA BATAS',
 ];
 
-/**
- * Grid adaptif: jumlah kolom mengikuti jumlah item, supaya tidak ada
- * satu kartu kecil yang "menggantung" di grid 3 kolom.
- *  - 1 item  : satu kartu di tengah dengan lebar terbatas
- *  - 2 item  : 2 kolom
- *  - 3+ item : sampai `max` kolom
- */
-const COLS = {
-    2: 'sm:grid-cols-2',
-    3: 'md:grid-cols-3',
-    4: 'sm:grid-cols-2 lg:grid-cols-4',
-};
-const layout = (count, max = 3, base = 'grid gap-5') => {
-    if (count <= 1) return 'mx-auto w-full max-w-md';
-    const cols = Math.min(count, max);
-    return `${base} ${COLS[cols] ?? COLS[3]}`;
-};
+const COLS = { 2: 'sm:grid-cols-2', 3: 'md:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' };
+const gridLayout = (count, max = 3, base = 'grid gap-5') =>
+    count <= 1 ? 'mx-auto w-full max-w-xl' : `${base} ${COLS[Math.min(count, max)] ?? COLS[3]}`;
 
-/** Satu blok konten: judul + tautan "Semua ..." berdampingan, latar selang-seling. */
-function Band({ title, href, label, alt, children }) {
+function Band({ eyebrow, title, href, label, alt, children }) {
     return (
-        <section className={alt ? 'border-y border-[#CBD2DC] bg-white' : 'border-b border-[#CBD2DC] bg-[#ECEEF2]'}>
-            <div className="mx-auto max-w-6xl border-x border-[#CBD2DC] px-4 py-10 sm:px-6 sm:py-14">
-                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 border-b border-[#CBD2DC] pb-3">
-                    <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-                        <h2 className="flex items-center gap-2.5 text-xl font-black tracking-tight text-[#111214] uppercase sm:text-2xl">
-                            <span className="h-3 w-3 bg-[#FF5C00]" aria-hidden="true" />
+        <section
+            className="border-b transition-colors duration-200"
+            style={{
+                borderColor: 'var(--aw-border)',
+                backgroundColor: alt ? 'var(--aw-surface)' : 'transparent',
+            }}
+        >
+            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--aw-border)' }}>
+                    <div>
+                        <p className="mb-1 font-mono text-[11px] font-black tracking-widest text-[var(--aw-accent)] uppercase">
+                            {eyebrow}
+                        </p>
+                        <h2 className="flex items-center gap-2.5 text-xl font-black tracking-tight text-[var(--aw-ink)] uppercase sm:text-2xl">
+                            <span className="h-3 w-3 shrink-0 rounded-sm bg-[var(--aw-accent)]" aria-hidden="true" />
                             <span>{title}</span>
                         </h2>
-                        {more(href, label)}
                     </div>
+                    <Link href={href} className="inline-flex items-center gap-1.5 font-mono text-xs font-black tracking-wider text-[var(--aw-ink)] uppercase transition hover:text-[var(--aw-accent)]">
+                        <span>{label}</span>
+                        <span aria-hidden="true">→</span>
+                    </Link>
                 </div>
                 {children}
             </div>
@@ -59,190 +47,157 @@ function Band({ title, href, label, alt, children }) {
     );
 }
 
-export default function Home({ site, stats, news, activities, albums, partners }) {
+export default function Home({ site, stats, news = [], activities = [], albums = [], partners = [] }) {
     const hasContent = activities.length + news.length + albums.length + partners.length > 0;
     const siteName = site?.name || 'Arek Wetan Organizer';
+    const description =
+        site?.tagline && site.tagline.trim().toLowerCase() !== 'satu tujuan, satu langkah'
+            ? site.tagline
+            : 'Ruang kumpul, aksi nyata, dan karya bareng pemuda lokal — dari santunan warga sampai kolaborasi UMKM.';
 
-    // Hanya blok yang punya isi yang dirender; latar selang-seling mengikuti urutan tampil.
+    const completedCount = Number(stats?.activities ?? 0);
+    const statItems = [
+        { label: 'Anggota Aktif', value: stats?.members ?? 0, note: 'Solid & siap gerak', href: '/struktur-pengurus', badge: 'Tim' },
+        {
+            label: completedCount > 0 ? 'Kegiatan Terlaksana' : 'Agenda Berjalan',
+            value: completedCount > 0 ? completedCount : activities.length,
+            note: completedCount > 0 ? 'Program & event selesai' : 'Aktif & siap diikuti',
+            href: '/kegiatan',
+            badge: completedCount === 0 && activities.length > 0 ? 'Live' : 'Event',
+            accent: true,
+        },
+        { label: 'Mitra & UMKM', value: stats?.partners ?? 0, note: 'Kolaborasi ekonomi lokal', href: '/mitra', badge: 'Kolab' },
+    ];
+
     const bands = [
         activities.length > 0 && {
             key: 'activities',
-            title: 'Agenda & Kegiatan Mendatang',
+            eyebrow: 'Agenda & Kegiatan',
+            title: 'Gas ikut kegiatan terdekat',
             href: '/kegiatan',
             label: 'Semua kegiatan',
-            node: (
-                <div className={layout(activities.length, 3)}>
-                    {activities.map((a) => (
-                        <ActivityCard key={a.slug} a={a} />
-                    ))}
-                </div>
-            ),
+            node: <div className={gridLayout(activities.length, 3)}>{activities.map((a) => <ActivityCard key={a.slug} a={a} />)}</div>,
         },
         news.length > 0 && {
             key: 'news',
-            title: 'Update & Cerita Terbaru',
+            eyebrow: 'Update & Cerita',
+            title: 'Kabar terbaru dari lapangan',
             href: '/berita',
             label: 'Semua berita',
-            node: (
-                <div className={layout(news.length, 3)}>
-                    {news.map((n) => (
-                        <NewsCard key={n.slug} n={n} />
-                    ))}
-                </div>
-            ),
+            node: <div className={gridLayout(news.length, 3)}>{news.map((n) => <NewsCard key={n.slug} n={n} />)}</div>,
         },
         albums.length > 0 && {
             key: 'albums',
-            title: 'Dokumentasi & Galeri',
+            eyebrow: 'Dokumentasi',
+            title: 'Momen & galeri aksi',
             href: '/galeri',
             label: 'Semua album',
-            node: (
-                <div className={layout(albums.length, 3, 'grid grid-cols-2 gap-4')}>
-                    {albums.map((a) => (
-                        <AlbumCard key={a.id} a={a} />
-                    ))}
-                </div>
-            ),
+            node: <div className={gridLayout(albums.length, 3, 'grid grid-cols-2 gap-4')}>{albums.map((a) => <AlbumCard key={a.id} a={a} />)}</div>,
         },
         partners.length > 0 && {
             key: 'partners',
-            title: 'Jaringan Mitra & UMKM',
+            eyebrow: 'Jejaring Lokal',
+            title: 'Mitra & UMKM bareng kami',
             href: '/mitra',
             label: 'Semua mitra',
-            node: (
-                <div className={layout(partners.length, 4, 'grid gap-4')}>
-                    {partners.map((p) => (
-                        <PartnerCard key={p.slug} p={p} />
-                    ))}
-                </div>
-            ),
+            node: <div className={gridLayout(partners.length, 4, 'grid gap-4')}>{partners.map((p) => <PartnerCard key={p.slug} p={p} />)}</div>,
         },
     ].filter(Boolean);
 
     return (
         <PublicLayout>
-            {/* Hero Brutalist Modular Grid Beraksen Safety Orange */}
-            <section className="relative overflow-hidden border-b border-[#CBD2DC] bg-[#ECEEF2] text-[#111214]">
-                <div className="awo-hero-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
-
-                {site?.hero && (
-                    <img
-                        src={site.hero}
-                        alt=""
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 mix-blend-multiply"
-                    />
-                )}
-
-                <div className="relative mx-auto max-w-6xl border-x border-[#CBD2DC]">
-                    {/* Sel Atas: Headline Besar Edge-to-Edge */}
-                    <div className="relative border-b border-[#CBD2DC] px-4 py-10 sm:px-6 sm:py-14">
-                        <span className="pointer-events-none absolute left-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
-                        <span className="pointer-events-none absolute right-3 top-3 h-2 w-2 bg-[#FF5C00]" aria-hidden="true" />
-
-                        <div className="inline-flex items-center gap-2 border border-[#111214] bg-white px-3 py-1 font-mono text-[11px] font-black tracking-widest text-[#111214] uppercase">
-                            <span className="h-2 w-2 bg-[#FF5C00]" />
-                            <span>Youth &amp; Creative Collective</span>
+            <section className="relative border-b" style={{ borderColor: 'var(--aw-border)' }}>
+                <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
+                    <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+                        <div className="space-y-5 lg:col-span-7">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--aw-border)] bg-[var(--aw-surface-alt)] px-3.5 py-1 font-mono text-[11px] font-black tracking-wider text-[var(--aw-ink)] uppercase">
+                                <span className="h-2 w-2 rounded-full bg-[var(--aw-accent)]" aria-hidden="true" />
+                                <span>{siteName}</span>
+                            </div>
+                            <h1 className="text-4xl font-black leading-[0.94] tracking-tight text-[var(--aw-ink)] uppercase sm:text-6xl lg:text-[4.1rem]">
+                                Satu tujuan,<br /><span className="text-[var(--aw-accent)]">satu langkah.</span>
+                            </h1>
+                            <p className="max-w-lg text-sm leading-relaxed text-[var(--aw-muted)] sm:text-base">{description}</p>
+                            <div className="flex flex-wrap items-center gap-3 pt-1">
+                                <Link href="/kegiatan" className="awo-brutal-btn inline-flex items-center gap-2 rounded-full bg-[var(--aw-accent)] px-6 py-3 text-xs font-black tracking-wider text-[var(--aw-accent-ink)] uppercase sm:text-sm">
+                                    <span>Jelajah Agenda</span><span aria-hidden="true">→</span>
+                                </Link>
+                                <Link href="/kontak" className="awo-brutal-btn inline-flex items-center gap-2 rounded-full bg-[var(--aw-surface)] px-6 py-3 text-xs font-black tracking-wider text-[var(--aw-ink)] uppercase sm:text-sm">
+                                    <span>Gabung &amp; Kolab</span>
+                                </Link>
+                            </div>
                         </div>
 
-                        <h1 className="mt-5 max-w-5xl text-4xl font-black leading-[0.95] tracking-tighter text-[#111214] uppercase sm:text-6xl lg:text-7xl">
-                            {siteName}
-                        </h1>
-                    </div>
-
-                    {/* Sel Bawah: Tagline & CTA Berdampingan dalam Grid */}
-                    <div className="grid divide-y divide-[#CBD2DC] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-                        <div className="flex items-center px-4 py-6 sm:px-6 lg:col-span-7">
-                            {site?.tagline ? (
-                                <p className="max-w-2xl font-mono text-xs font-bold leading-relaxed text-[#374151] sm:text-sm">
-                                    {site.tagline}
-                                </p>
-                            ) : (
-                                <p className="max-w-2xl font-mono text-xs font-bold leading-relaxed text-[#374151] sm:text-sm">
-                                    Ruang gerak, event kreatif, arsip kegiatan, dan kolaborasi anak muda yang bangun karya nyata.
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-start gap-3 px-4 py-6 sm:px-6 lg:col-span-5 lg:justify-end">
-                            <Link
-                                href="/kegiatan"
-                                className="awo-brutal-btn inline-flex items-center gap-2 bg-[#FF5C00] px-5 py-3 font-mono text-xs font-black tracking-wider text-white uppercase hover:bg-[#E04F00]"
-                            >
-                                <span>Jelajah Kegiatan</span>
-                                <span aria-hidden="true">→</span>
-                            </Link>
-                            <Link
-                                href="/kontak"
-                                className="awo-brutal-btn inline-flex items-center gap-2 bg-white px-5 py-3 font-mono text-xs font-black tracking-wider text-[#111214] uppercase hover:bg-[#F9FAFB]"
-                            >
-                                <span>Gabung &amp; Kontak</span>
-                            </Link>
+                        <div className="lg:col-span-5">
+                            <HeroSpotlight
+                                featured={activities[0] || null}
+                                site={site}
+                                siteName={siteName}
+                                description={description}
+                                phaseLabel={phaseLabel}
+                            />
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Strip Marquee Energi Komunitas */}
-            <div className="overflow-hidden border-b border-[#111214] bg-[#111214] py-2.5 text-[#FF5C00]">
-                <div className="awo-marquee-track">
-                    {[...vibes, ...vibes].map((item, idx) => (
-                        <span
-                            key={`${item}-${idx}`}
-                            className="mx-6 inline-flex items-center gap-6 font-mono text-xs font-black tracking-[0.2em] uppercase"
-                        >
-                            <span>{item}</span>
-                            <span className="h-1.5 w-1.5 rotate-45 bg-[#F4F4F6]" aria-hidden="true" />
+            <div className="awo-marquee-wrap overflow-hidden border-b py-3 select-none" style={{ borderColor: 'var(--aw-border)', backgroundColor: 'var(--aw-ticker-bg)', color: 'var(--aw-ticker-ink)' }}>
+                <div className="awo-marquee-track flex w-max items-center">
+                    {[...VIBES, ...VIBES].map((item, idx) => (
+                        <span key={`${item}-${idx}`} className="mx-5 inline-flex items-center gap-5 font-mono text-xs font-black tracking-[0.18em] uppercase sm:text-sm">
+                            <span>{item}</span><span className="opacity-60" aria-hidden="true">◆</span>
                         </span>
                     ))}
                 </div>
             </div>
 
-            {/* Kartu Statistik Modular di Bawah Marquee */}
-            <div className="border-b border-[#CBD2DC] bg-[#ECEEF2]">
-                <div className="mx-auto grid max-w-6xl divide-y divide-[#CBD2DC] border-x border-[#CBD2DC] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                    {[
-                        ['Anggota Aktif', stats?.members, 'Solid & bergerak', '/struktur-pengurus'],
-                        ['Kegiatan Terlaksana', stats?.activities, 'Program & event', '/kegiatan'],
-                        ['Mitra & UMKM', stats?.partners, 'Kolaborasi lokal', '/mitra'],
-                    ].map(([label, value, note, href]) => (
-                        <Link
-                            key={label}
-                            href={href}
-                            className="group block bg-white/80 px-6 py-6 text-center transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF5C00]"
-                        >
-                            <span className="block font-mono text-3xl font-black tabular-nums tracking-tight text-[#111214] transition group-hover:text-[#FF5C00] sm:text-4xl">
-                                {value ?? 0}
+            <section className="border-b" style={{ borderColor: 'var(--aw-border)' }}>
+                <div className="mx-auto grid max-w-6xl gap-4 px-4 py-7 sm:grid-cols-3 sm:px-6 sm:py-9">
+                    {statItems.map((item) => (
+                        <Link key={item.label} href={item.href} className="awo-brutal-box group flex items-center justify-between gap-3 rounded-2xl bg-[var(--aw-surface)] p-5 transition hover:-translate-y-0.5">
+                            <div>
+                                <span className="block font-mono text-3xl font-black leading-none tabular-nums tracking-tight sm:text-4xl" style={{ color: item.accent ? 'var(--aw-accent)' : 'var(--aw-ink)' }}>
+                                    {item.value}
+                                </span>
+                                <span className="mt-2 block text-xs font-black tracking-wider text-[var(--aw-ink)] uppercase">{item.label}</span>
+                                <span className="mt-0.5 block text-xs text-[var(--aw-muted)]">{item.note}</span>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-[var(--aw-surface-alt)] px-3 py-1 font-mono text-[11px] font-black text-[var(--aw-ink)] uppercase transition group-hover:bg-[var(--aw-accent-2)] group-hover:text-[var(--aw-accent-2-ink)]">
+                                {item.badge}
                             </span>
-                            <span className="mt-1.5 block font-mono text-xs font-black tracking-wider text-[#111214] uppercase">
-                                {label}
-                            </span>
-                            <span className="mt-1 block font-mono text-xs text-[#4B5563]">{note}</span>
                         </Link>
                     ))}
                 </div>
-            </div>
+            </section>
 
-            {/* Daftar Konten: latar selang-seling agar ada ritme antarbagian */}
             <div>
                 {bands.map((b, i) => (
-                    <Band key={b.key} title={b.title} href={b.href} label={b.label} alt={i % 2 === 1}>
+                    <Band key={b.key} eyebrow={b.eyebrow} title={b.title} href={b.href} label={b.label} alt={i % 2 === 1}>
                         {b.node}
                     </Band>
                 ))}
-
                 {!hasContent && (
                     <Section>
-                        <div className="border border-dashed border-[#111214]/30 bg-white px-6 py-12 text-center">
-                            <p className="font-mono text-sm font-black text-[#111214] uppercase">
-                                Konten publik Arek Wetan Organizer sedang disiapkan.
-                            </p>
-                            <p className="mt-1 font-mono text-xs text-[#4B5563]">
-                                Nantikan agenda, dokumentasi, dan kabar terbaru segera di halaman ini.
-                            </p>
+                        <div className="awo-brutal-box rounded-2xl border-dashed bg-[var(--aw-surface)] px-6 py-12 text-center">
+                            <p className="text-sm font-black text-[var(--aw-ink)] uppercase">Konten publik {siteName} sedang disiapkan.</p>
+                            <p className="mt-1 text-xs text-[var(--aw-muted)]">Nantikan agenda, dokumentasi, dan kabar terbaru segera di halaman ini.</p>
                         </div>
                     </Section>
                 )}
             </div>
+
+            <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+                <div className="awo-brutal-box flex flex-col justify-between gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-8" style={{ backgroundColor: 'var(--aw-ink)', color: 'var(--aw-bg)' }}>
+                    <div className="max-w-xl space-y-1.5">
+                        <p className="font-mono text-[11px] font-black tracking-widest uppercase" style={{ color: 'var(--aw-accent-2)' }}>Terbuka untuk Kolaborasi</p>
+                        <h2 className="text-xl font-black leading-tight sm:text-2xl">Punya ide event, brand lokal, atau mau ikut gerak bareng?</h2>
+                        <p className="text-xs opacity-80 sm:text-sm">Nggak perlu ribet bikin proposal tebal dulu — ngobrol santai bareng tim dan kita rancang bareng.</p>
+                    </div>
+                    <Link href="/kontak" className="awo-brutal-btn shrink-0 rounded-full px-6 py-3 text-center text-xs font-black tracking-wider uppercase whitespace-nowrap sm:text-sm" style={{ backgroundColor: 'var(--aw-accent-2)', color: 'var(--aw-accent-2-ink)', borderColor: 'var(--aw-bg)' }}>
+                        Mulai Kolaborasi →
+                    </Link>
+                </div>
+            </section>
         </PublicLayout>
     );
 }

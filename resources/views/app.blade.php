@@ -17,6 +17,15 @@
         <style>
             body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; background: #F2F4F7; color: #16202E; }
         </style>
+                <script>
+            (function () {
+                var saved = localStorage.getItem('aw_theme');
+                var theme = saved === 'zine' || saved === 'night'
+                    ? saved
+                    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'zine');
+                document.documentElement.dataset.theme = theme;
+            })();
+         </script>
 
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
