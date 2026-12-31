@@ -1,11 +1,15 @@
 <?php
 
 // 'kecuali' = kolom berisi ID user yang tidak boleh memproses (pemisahan tugas)
-$alur = fn ($label, $izin, $model, $status, $url, $kecuali = []) =>
-    compact('label', 'izin', 'model', 'status', 'url', 'kecuali') + ['kolom' => 'status'];
+// 'milik'   = hanya tampil untuk user yang ID-nya ada di kolom itu
+$alur = fn ($label, $izin, $model, $status, $url, $kecuali = [], $kolom = 'status', $milik = null) =>
+    compact('label', 'izin', 'model', 'status', 'url', 'kecuali', 'kolom', 'milik');
 
 return [
     $alur('Proposal kegiatan menunggu persetujuan', 'activities.approve', 'App\\Models\\Activity', 'proposed', '/activities'),
+    $alur('Pembatalan kegiatan menunggu persetujuan', 'activities.approve', 'App\\Models\\Activity', 'pending', '/activities', ['cancel_requested_by'], 'cancel_status'),
+    $alur('Pembatalan kegiatanmu DITOLAK', null, 'App\\Models\\Activity', 'rejected', '/activities', [], 'cancel_status', 'cancel_requested_by'),
+    $alur('Pembatalan kegiatanmu disetujui', null, 'App\\Models\\Activity', 'approved', '/activities', [], 'cancel_status', 'cancel_requested_by'),
     $alur('LPJ menunggu diperiksa', 'activities.approve', 'App\\Models\\ActivityReport', 'submitted', '/activities'),
 
     $alur('Laporan keuangan menunggu review', 'finance.review', 'App\\Models\\FinanceReport', 'submitted', '/finance', ['submitted_by']),

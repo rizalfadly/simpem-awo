@@ -149,6 +149,10 @@ class ActivityController extends Controller
         $editBudget = $manage && $activity->canEditProposal();
         $editActual = $manage && $activity->status === 'completed' && $report?->isEditable();
 
+        if ($activity->cancel_requested_by === $request->user()->id && in_array($activity->cancel_status, ['approved', 'rejected'])) {
+            $activity->forceFill(['cancel_status' => null])->save();
+        }
+        
         return Inertia::render('Activities/Show', [
             'activity' => [
                 'id'            => $activity->id,
@@ -164,6 +168,7 @@ class ActivityController extends Controller
                 'location'      => $activity->location,
                 'when'          => $this->range($activity),
                 'cancelled_reason' => $activity->cancelled_reason,
+                'cancel_status' => $activity->cancel_status,
                 'decision_note' => $full ? $activity->decision_note : null,
                 'decided_by'    => $full ? $activity->decider?->name : null,
                 'decided_at'    => $full ? $activity->decided_at?->format('d/m/Y H:i') : null,
@@ -399,9 +404,35 @@ class ActivityController extends Controller
             return back()->with('error', 'Kegiatan ini tidak dapat dibatalkan.');
         }
 
-        $activity->update(['status' => 'cancelled', 'cancelled_reason' => $data['reason'], 'is_public' => false]);
+        if ($request->user()->can('activities.approve')) {
+            $activity->forceFill(['status' => 'cancelled', 'cancelled_reason' => $data['reason'], 'is_public' => false, 'cancel_status' => null])->save();
 
-        return back()->with('success', 'Kegiatan dibatalkan.');
+            return back()->with('success', 'Kegiatan dibatalkan.');
+        }
+
+        $activity->forceFill(['cancel_status' => 'pending', 'cancelled_reason' => $data['reason'], 'cancel_requested_by' => $request->user()->id])->save();
+
+        return back()->with('success', 'Pembatalan diajukan, menunggu persetujuan Ketua.');
+    }
+
+    public function cancelDecision(Request $request, Activity $activity): RedirectResponse
+    {
+        abort_unless($request->user()->can('activities.approve'), 403);
+        abort_unless($activity->cancel_status === 'pending', 409);
+
+        if ($request->boolean('approve')) {
+            if (! $activity->isOpen()) {
+                return back()->with('error', 'Kegiatan ini sudah tidak dapat dibatalkan.');
+            }
+            $activity->forceFill(['status' => 'cancelled', 'is_public' => false, 'cancel_status' => 'approved'])->save();
+
+            return back()->with('success', 'Pembatalan disetujui.');
+        }
+
+        // cancel_requested_by sengaja disimpan supaya pengaju bisa diberi tahu
+        $activity->forceFill(['cancel_status' => 'rejected', 'cancelled_reason' => null])->save();
+
+        return back()->with('success', 'Pembatalan ditolak, kegiatan tetap berjalan.');
     }
 
     // ---------- helpers ----------

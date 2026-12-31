@@ -23,6 +23,7 @@ Route::prefix('activities')->name('activities.')->group(function () {
     Route::post('/{activity}/decision', [ActivityController::class, 'decide'])->name('decision')->middleware('can:activities.approve');
     Route::post('/{activity}/complete', [ActivityController::class, 'complete'])->name('complete');
     Route::post('/{activity}/cancel', [ActivityController::class, 'cancel'])->name('cancel');
+    Route::post('/{activity}/cancel-decision', [ActivityController::class, 'cancelDecision'])->name('cancel.decision')->middleware('can:activities.approve');
 
     Route::post('/{activity}/committee', [ActivityCommitteeController::class, 'store'])->name('committee.store');
     Route::post('/{activity}/timeline', [ActivityTimelineController::class, 'store'])->name('timeline.store');

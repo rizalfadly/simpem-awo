@@ -21,13 +21,13 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'tugasPersetujuan' => fn () => \App\Support\TugasPersetujuan::untuk($request->user()),
             'auth' => [
                 'user' => $user ? [
                     'id'                   => $user->id,
                     'member_id'            => $user->member_id,
                     'name'                 => $user->name,
                     'nomor_anggota'        => $user->nomor_anggota,
-                    'tugasPersetujuan'     => fn () => \App\Support\TugasPersetujuan::untuk($request->user()),
                     'email'                => $user->email,
                     'must_change_password' => $user->must_change_password,
                     'roles'                => $user->getRoleNames()->values(),

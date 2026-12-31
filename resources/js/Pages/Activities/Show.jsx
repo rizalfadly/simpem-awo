@@ -9,6 +9,7 @@ import TimelineTab from '@/Components/activity/TimelineTab';
 import BudgetTab from '@/Components/activity/BudgetTab';
 import ReportTab from '@/Components/activity/ReportTab';
 import PublicationsTab from '@/Components/activity/PublicationsTab';
+import PembatalanBanner from '@/Components/activity/PembatalanBanner';
 
 function Row({ label, children }) {
     return (
@@ -108,6 +109,7 @@ export default function Show({ activity, can, committee, timelines, proposal, bu
                     <p className="mt-1 text-xs">Perbaiki proposal lalu ajukan kembali.</p>
                 </div>
             )}
+            <PembatalanBanner activity={activity} canApprove={can.approve} />
             {s === 'cancelled' && activity.cancelled_reason && (
                 <div className="mb-6 rounded-md border border-[#DDE2E9] bg-white px-4 py-3 text-sm">
                     <p className="font-semibold">Kegiatan dibatalkan</p>
