@@ -260,11 +260,22 @@ export default function AppLayout({ children }) {
     const isGroupOpen = (g) => openGroups[g.label] ?? g.items.some(isActive);
     const toggleGroup = (g) => setOpenGroups((s) => ({ ...s, [g.label]: !isGroupOpen(g) }));
 
+      // Refresh notifikasi: satu timer untuk kedua lonceng
+    useEffect(() => {
+        const id = setInterval(() => {
+            if (!document.hidden) {
+                router.reload({ only: ['tugasPersetujuan'] });
+            }
+        }, 30000);
+
+        return () => clearInterval(id);
+    }, []);
+
     // Tutup drawer saat pindah halaman
     useEffect(() => {
         setOpen(false);
     }, [url]);
-
+    
     // Esc menutup drawer + kunci scroll body saat drawer terbuka
     useEffect(() => {
         if (!open) return;

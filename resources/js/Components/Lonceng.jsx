@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
 
 const BellIcon = (props) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -12,11 +12,6 @@ export default function Lonceng() {
     const tugas = usePage().props.tugasPersetujuan ?? [];
     const [buka, setBuka] = useState(false);
     const total = tugas.reduce((n, t) => n + t.jumlah, 0);
-
-    useEffect(() => {
-        const id = setInterval(() => router.reload({ only: ['tugasPersetujuan'] }), 30000);
-        return () => clearInterval(id);
-    }, []);
 
     return (
         <div className="relative">
