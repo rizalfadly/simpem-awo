@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
                     'member_id'            => $user->member_id,
                     'name'                 => $user->name,
                     'nomor_anggota'        => $user->nomor_anggota,
+                    'tugasPersetujuan'     => fn () => \App\Support\TugasPersetujuan::untuk($request->user()),
                     'email'                => $user->email,
                     'must_change_password' => $user->must_change_password,
                     'roles'                => $user->getRoleNames()->values(),

@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { Flash, cx } from '@/Components/ui';
 import { useCan } from '@/lib/can';
+import Lonceng from '@/Components/Lonceng';
 
 function BrandLogo({ className = '' }) {
     return (
@@ -293,18 +294,23 @@ export default function AppLayout({ children }) {
                     <BrandLogo className="h-9 w-auto" />
                     SIMPEM
                 </span>
-                <button
-                    type="button"
-                    onClick={() => setOpen(true)}
-                    aria-expanded={open}
-                    aria-controls="sidebar"
-                    aria-label="Buka menu"
-                    className="flex h-11 w-11 items-center justify-center rounded-md border border-[#3a3f4b] text-[#3dd3d8] hover:bg-white/5"
-                >
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        <path d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
+              <div className="flex items-center gap-2">
+                    <div className="text-white">
+                        <Lonceng />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setOpen(true)}
+                        aria-expanded={open}
+                        aria-controls="sidebar"
+                        aria-label="Buka menu"
+                        className="flex h-11 w-11 items-center justify-center rounded-md border border-[#3a3f4b] text-[#3dd3d8] hover:bg-white/5"
+                    >
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <path d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
             </header>
 
             {/* Overlay */}
@@ -385,6 +391,9 @@ export default function AppLayout({ children }) {
 
             <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 print:p-0">
                 <div className="mx-auto max-w-6xl">
+                    <div className="mb-2 hidden justify-end lg:flex print:hidden">
+                        <Lonceng />
+                    </div>
                     <div className="print:hidden">
                         <Flash />
                     </div>
